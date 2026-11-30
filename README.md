@@ -6,6 +6,7 @@ clatex
 - Compile tikz/tables directly to pdf (without preamble and cropping output)
 - Add plots/pdfs together in a single slide set
 - Create slides templates
+- Simplified syntax for work slides (`.sl` files, see below)
 - Create and compile slides from python script (very useful for plots and use loops)
 - Watch for file changes and recompile
 
@@ -36,3 +37,90 @@ for i in range(2):
 ```
 clatex slides.py
 ```
+
+
+## Simplified slides (.sl)
+
+Plain text file converted to beamer (mini theme) and compiled. Unknown things are
+passed to LaTeX as they are, so any LaTeX command/macro can be used.
+
+```
+clatex --new talk      # creates talk.sl template
+clatex talk.sl         # -> talk.pdf  (or just `clatex` if there is a single .sl in the dir)
+clatex -w talk.sl      # recompile on every save
+clatex talk.sl --onlytex -t talk.tex -k   # get the generated .tex (to tune it by hand)
+```
+
+```
+title: Photon ID Combination\\update
+meeting: Photon ID meeting
+% defaults: author: Francisco Alonso, institute: UNLP/IFLP, date: \today
+%           logos: iflp_logo.pdf atlas_logo.pdf  ('none' to remove)
+\usepackage{xyz}           % header lines starting with '\' go to the preamble
+
+# Frame title
+
+- Item with math $\pt > 25$ GeV, **bold**, ==highlight==, `code_x`, -> and =>
+  - nested by indentation (any extra spaces)
+1. enumerate
+- [link text](https://...) or a bare https://... url
+- `_ & % # ^` are escaped automatically outside math and outside LaTeX commands
+
+! plot1.pdf plot2.pdf                       row of plots (fit automatically)
+! plots/sf_vs_pt__c_etabin*.pdf cols=3      globs, sorted naturally (6 plots -> 2x3)
+! plot w=0.5 h=0.4                          width (frac. of \textwidth), max height (frac. of \textheight)
+
+| Systematic | MM | EE | scale=0.6           markdown table, options after the last '|'
+                                            (spec=lp{6cm} sets the column spec, for long text)
+|---|:-:|--:|
+| Closure | x | x |
+
+::: 0.6                                     columns (width optional: split equally)
+- text on the left
+::: 0.4
+! plot.pdf
+:::                                         end of columns
+
+$$ \epsilon = N_{pass}/N_{total} $$
+\begin{tikzpicture} ... \end{tikzpicture}   environments are passed raw (also tabular, etc.)
+
+```                                         verbatim code block (frame made fragile)
+some command
+```
+
+% full-line comment
+
+#! Big centered text                        section slide
+#                                           frame without title
+
+@backup                                     backup slides (numbering stops)
+```
+
+### VS Code syntax highlighting
+
+The `vscode/` directory has a small extension that colours `.sl` files
+(frames, lists, plots, tables, columns, math, LaTeX commands, code, ...):
+
+```
+python3 vscode/build_vsix.py
+code --install-extension vscode/clatex-sl.vsix
+```
+
+After editing the grammar (`vscode/syntaxes/sl.tmLanguage.json`), rebuild and
+reinstall, then run "Developer: Reload Window" in VS Code.
+
+## Beamer theme (minitheme)
+
+The `mini` beamer theme (`minitheme/`: `beamerthememini.sty`, `physics.tex`, logos) lives in this repo.
+clatex adds `minitheme/` to `TEXINPUTS`, so edits to the theme are used directly.
+Style: lavender title band, like the Marp theme `iflp-hep.css` (title slide, `#!` dividers and
+Backup slide on full lavender, light table lines, code boxes). The previous look is
+available with `\usetheme[classic]{mini}`.
+
+Fonts: Noto Sans (text), Noto Sans Math (math, via `unicode-math`) and Noto Sans Mono (code).
+To use it also with plain `xelatex`, install a copy in `~/texmf`:
+
+```
+cd minitheme && make install
+```
+

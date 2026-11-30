@@ -19,6 +19,10 @@ except:
 
 PDF_VIEWER = 'open'
 
+# mini beamer theme in the clatex repo (clatex may be called through a symlink)
+minitheme_dir = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'minitheme')
+texinputs_orig = os.environ.get('TEXINPUTS', '').strip(':')
+
 C_WARNING = '\033[93m'
 C_ERROR   = '\033[0;31m'
 C_INFO    = '\033[0;32m'
@@ -125,6 +129,23 @@ template_slides = r"""
 \end{frame}
 
 \end{document}
+"""
+
+template_sl = r"""title: TITLE
+meeting: MEETING
+%% author: Francisco Alonso     (default)
+%% institute: UNLP/IFLP         (default)
+%% logos: iflp_logo.pdf atlas_logo.pdf   (default, 'none' to remove)
+
+# Introduction
+
+- First item with math $\pt > 25$ GeV
+  - Sub item
+- Second item
+
+# Plots
+
+! plot1.pdf plot2.pdf
 """
 
 template_python_fns = r"""
@@ -342,6 +363,14 @@ def bytes_to_human(num):
 # find text and deps
 #
 def find_tex_file():
+    # simplified slides have priority
+    sl_files = [ f for f in os.listdir('.') if f.endswith('.sl') and not f.startswith('.') ]
+    if len(sl_files) == 1:
+        return sl_files[0]
+    elif len(sl_files) > 1:
+        print_err('More than one .sl file was found')
+        return None
+
     tex_files = []
     for f in os.listdir('.'):
         if f.startswith('.'):
@@ -518,6 +547,9 @@ def get_clatex_path(fname):
 
 def compile_tex(input_path, output_path):
 
+    if clatex_dir is not None:
+        os.makedirs(clatex_dir, exist_ok=True)
+
     name = os.path.basename(input_path)[:-4]
 
     tmp_pdf_file = get_clatex_path('%s.pdf' % name)
@@ -541,11 +573,18 @@ def compile_tex(input_path, output_path):
         else:
             pdflatex_cmd = '%s -output-directory=%s -interaction=batchmode -file-line-error --shell-escape %s > /dev/null' % (args.engine, clatex_dir, filecmd)
 
-    if os.path.isdir('images'):
-        os.environ['TEXINPUTS'] = './/:./images//:'
-
-    if os.path.isdir('figures'):
-        os.environ['TEXINPUTS'] = './/:./figures//:'
+    # search paths: images/figures dirs and the mini theme shipped with clatex
+    # (before the installed texmf copy, so theme edits are used directly).
+    # The trailing ':' keeps the default latex search paths.
+    texinputs = []
+    for d in ('images', 'figures'):
+        if os.path.isdir(d):
+            texinputs += ['.//', './%s//' % d]
+    if os.path.isdir(minitheme_dir):
+        texinputs.append(minitheme_dir)
+    if texinputs_orig:
+        texinputs.append(texinputs_orig)
+    os.environ['TEXINPUTS'] = ':'.join(texinputs) + ':'
 
 
     st = subprocess.call(pdflatex_cmd, shell=True)
@@ -618,16 +657,16 @@ def create_table_tex(input_tex, output_tex, scale):
 
     text = template_table_header
 
-    tex += '\n'
+    text += '\n'
     if scale is not None:
-        tex += r'\scalebox{%s}{%s}' % (float(scale), open(input_tex).read())
+        text += r'\scalebox{%s}{%s}' % (float(scale), open(input_tex).read())
     else:
-        tex += open(input_tex).read()
+        text += open(input_tex).read()
 
-    tex += template_footer
+    text += template_footer
 
     with open(output_tex, 'wt', encoding='utf-8') as of:
-        of.write(tex)
+        of.write(text)
 
 
 def create_plots_tex(input_plots, output_tex):
@@ -801,6 +840,648 @@ def create_python_text(input_py, tmp_py, output_tex):
         f.write(out.decode('utf-8'))
 
 
+#
+# Simplified slides syntax (.sl files)
+#
+# See README.md for the full syntax. Summary:
+#
+#   title: ...            header (before the first frame): title, author,
+#   author: ...           institute, meeting, date, logos. Header lines starting
+#   meeting: ...          with '\' go to the preamble (\usepackage, \newcommand)
+#
+#   # Frame title         new frame ('#' alone: frame without title)
+#   #! Big text           section frame
+#   @backup               start backup slides
+#   - item / 1. item      lists, nested by indentation
+#   ! a.pdf b.pdf         row of plots (globs allowed; w=0.3 h=0.4 cols=3)
+#   | a | b |             markdown table (scale=0.6 spec=lp{5cm} after the last '|' of the header)
+#   ::: 0.6               columns (':::' alone closes them)
+#   ```                   verbatim code block
+#   $$ ... $$, \begin{..} raw LaTeX
+#   % comment             full-line comment
+#
+#   inline: $math$, **bold**, ==highlight==, `code`, [text](url), bare urls, ->, =>
+#   '_', '&', '%', '#', '^' outside math/commands are escaped automatically
+
+SL_PATH_CMDS = ('img', 'includegraphics', 'overimg', 'llink', 'href', 'url', 'input',
+                'include', 'label', 'ref', 'cite', 'eqref')
+
+SL_DEFAULT_LOGOS = 'iflp_logo.pdf atlas_logo.pdf'
+
+sl_re_bullet = re.compile(r'^(\s*)([-*+]|\d+[.)])\s+(.*)$')
+sl_re_url    = re.compile(r'https?://[^\s<>\]\)]+')
+
+
+def sl_escape_verb(s):
+    """ Escape text to be shown literally (code, urls) """
+    rep = {'\\': r'\textbackslash{}', '{': r'\{', '}': r'\}', '_': r'\_', '&': r'\&',
+           '%': r'\%', '#': r'\#', '$': r'\$', '^': r'\^{}', '~': r'\~{}'}
+    return ''.join(rep.get(c, c) for c in s)
+
+
+def sl_read_group(s, i):
+    """ s[i] == '{' : return index after the matching '}' """
+    depth = 0
+    while i < len(s):
+        c = s[i]
+        if c == '\\':
+            i += 2
+            continue
+        if c == '{':
+            depth += 1
+        elif c == '}':
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+    return i
+
+
+def sl_inline(s):
+    """ Convert inline markup of a line of text to latex """
+    out = []
+    i = 0
+    n = len(s)
+    while i < n:
+        c = s[i]
+
+        # math: copy raw
+        if c == '$':
+            j = i + 1
+            if s.startswith('$$', i):
+                k = s.find('$$', i + 2)
+                k = n if k < 0 else k + 2
+            else:
+                k = j
+                while k < n and s[k] != '$':
+                    k += 2 if s[k] == '\\' else 1
+                k = min(k + 1, n)
+            out.append(s[i:k])
+            i = k
+            continue
+
+        # latex command
+        if c == '\\':
+            if i + 1 < n and not s[i+1].isalpha():
+                out.append(s[i:i+2])
+                i += 2
+                continue
+            j = i + 1
+            while j < n and s[j].isalpha():
+                j += 1
+            name = s[i+1:j]
+            out.append(s[i:j])
+            i = j
+            if name in SL_PATH_CMDS:
+                # copy optional and mandatory arguments raw
+                nargs = 1 if name in ('llink', 'href') else 9
+                while i < n and s[i] in '[{' and nargs > 0:
+                    if s[i] == '[':
+                        k = s.find(']', i)
+                        k = n if k < 0 else k + 1
+                        out.append(s[i:k])
+                    else:
+                        k = sl_read_group(s, i)
+                        out.append(s[i:k])
+                        nargs -= 1
+                    i = k
+            elif i < n and s[i] == ' ' and s[i:].strip()[:1] not in ('{', '[', ''):
+                # '\gam signal': keep the space (LaTeX would eat it)
+                out.append('{}')
+            continue
+
+        # inline code
+        if c == '`':
+            k = s.find('`', i + 1)
+            if k > 0:
+                out.append(r'\code{%s}' % sl_escape_verb(s[i+1:k]))
+                i = k + 1
+                continue
+
+        # bold / highlight
+        for mark, cmd in (('**', 'textbf'), ('==', 'cemph')):
+            if s.startswith(mark, i):
+                k = s.find(mark, i + 2)
+                if k > i + 2:
+                    out.append(r'\%s{%s}' % (cmd, sl_inline(s[i+2:k])))
+                    i = k + 2
+                    break
+        else:
+            # link [text](url)
+            m = re.match(r'\[([^\]]*)\]\(([^)\s]+)\)', s[i:]) if c == '[' else None
+            if m:
+                text = sl_inline(m.group(1)) if m.group(1) else sl_escape_verb(m.group(2))
+                out.append(r'\llink{%s}{%s}' % (m.group(2), text))
+                i += m.end()
+                continue
+
+            # bare url
+            m = sl_re_url.match(s, i) if c == 'h' else None
+            if m and (i == 0 or not s[i-1].isalnum()):
+                url = m.group(0).rstrip('.,;:')
+                out.append(r'\llink{%s}{%s}' % (url, sl_escape_verb(url)))
+                i += len(url)
+                continue
+
+            if s.startswith('->', i):
+                out.append(r'$\to$')
+                i += 2
+            elif s.startswith('=>', i):
+                out.append(r'$\Rightarrow$')
+                i += 2
+            elif c in '_&%#':
+                out.append('\\' + c)
+                i += 1
+            elif c == '^':
+                out.append(r'\^{}')
+                i += 1
+            else:
+                out.append(c)
+                i += 1
+            continue
+
+    return ''.join(out)
+
+
+def sl_natural_key(s):
+    return [ int(t) if t.isdigit() else t for t in re.split(r'(\d+)', s) ]
+
+
+def sl_expand_images(tokens):
+    """ Expand globs. Files can be given without extension """
+    files = []
+    for tok in tokens:
+        if any(ch in tok for ch in '*?['):
+            found = []
+            for base in ('', 'images', 'figures'):
+                matches = glob.glob(os.path.join(base, tok))
+                if matches:
+                    found = [ os.path.relpath(m, base) if base else m for m in matches ]
+                    break
+            found = [ f for f in found if os.path.splitext(f)[1].lower() in ('.pdf', '.png', '.jpg', '.jpeg', '.eps') ]
+            if not found:
+                print_warn('No images found for: %s' % tok)
+            files.extend(sorted(found, key=sl_natural_key))
+        else:
+            files.append(tok)
+    return files
+
+
+def sl_parse_figure(line):
+    tokens = line[1:].split()
+    opts = dict(t.split('=', 1) for t in tokens if '=' in t)
+    files = sl_expand_images([ t for t in tokens if '=' not in t ])
+    return files, opts
+
+
+def sl_figure_rows(nimages, opts):
+    if 'cols' in opts:
+        cols = int(opts['cols'])
+    elif nimages <= 4:
+        cols = nimages
+    elif nimages <= 6:
+        cols = 3
+    else:
+        cols = 4
+    return max(cols, 1)
+
+
+def sl_render_figures(figs, total_rows, only_figures, n_other=0):
+    """ figs: list of (files, opts) consecutive '!' lines """
+    # available height decreases with the number of other lines in the frame
+    budget = 0.76 if only_figures else max(0.4, 0.72 - 0.06 * n_other)
+    out = [r'{\centering']
+    for files, opts in figs:
+        if not files:
+            continue
+        cols = sl_figure_rows(len(files), opts)
+        w = float(opts.get('w', 0.96 / cols - 0.01))
+        h = float(opts.get('h', budget / max(total_rows, 1)))
+        for r in range(0, len(files), cols):
+            row = files[r:r+cols]
+            imgs = [ r'\includegraphics[width=%.3f\textwidth,height=%.3f\textheight,keepaspectratio]{%s}' % (w, h, f) for f in row ]
+            out.append('  ' + '\\hspace{0.01\\textwidth}%\n  '.join(imgs) + '\\par')
+    out.append('}')
+    return '\n'.join(out)
+
+
+def sl_split_row(line):
+    line = line.strip()
+    if line.startswith('|'):
+        line = line[1:]
+    # trailing options after the last '|'
+    k = line.rfind('|')
+    opts = {}
+    if k >= 0:
+        tail = line[k+1:].split()
+        opts = dict(t.split('=', 1) for t in tail if '=' in t)
+        line = line[:k]
+    cells = re.split(r'(?<!\\)\|', line)
+    return [ c.strip() for c in cells ], opts
+
+
+def sl_render_table(lines):
+    header, opts = sl_split_row(lines[0])
+    rows = []
+    aligns = None
+    is_sep = lambda cells: all(re.match(r'^:?-+:?$', c) for c in cells if c) and any(cells)
+    if is_sep(header):
+        # table without header: the first row is the alignment row
+        lines = lines[:]
+        header = None
+    else:
+        lines = lines[1:]
+    for line in lines:
+        cells, _ = sl_split_row(line)
+        if aligns is None and is_sep(cells):
+            aligns = []
+            for c in cells:
+                if c.startswith(':') and c.endswith(':'):
+                    aligns.append('c')
+                elif c.endswith(':'):
+                    aligns.append('r')
+                elif c.startswith(':'):
+                    aligns.append('l')
+                else:
+                    aligns.append(None)
+            continue
+        rows.append(cells)
+
+    ncols = max([len(header or [])] + [ len(r) for r in rows ])
+    if aligns is None:
+        aligns = []
+    cols = []
+    for i in range(ncols):
+        a = aligns[i] if i < len(aligns) else None
+        cols.append(a if a else ('l' if i == 0 else 'c'))
+
+    # long rows without spec=: give the widest column a fixed width so it wraps
+    def textlen(c):
+        return len(re.sub(r'\\[A-Za-z]+|[{}$*`]', '', c))
+    allrows = ([header] if header else []) + rows
+    maxlen = [ max([ textlen(r[i]) for r in allrows if i < len(r) ] or [0]) for i in range(ncols) ]
+    if 'spec' not in opts and sum(maxlen) > 95:
+        wide = maxlen.index(max(maxlen))
+        others = sum(m for i, m in enumerate(maxlen) if i != wide)
+        w = min(0.8, max(0.3, 0.92 - 0.011 * others - 0.02 * ncols))
+        cols[wide] = r'p{%.2f\textwidth}' % w
+    spec = ''.join(cols)
+
+    def fmt(cells, head=False):
+        cells = cells + [''] * (ncols - len(cells))
+        cells = [ sl_inline(c) for c in cells ]
+        if head:
+            cells = [ r'\slhead{%s}' % c if c else c for c in cells ]
+        return '    ' + ' & '.join(cells) + r' \\'
+
+    spec = opts.get('spec', spec)
+    spec = re.sub(r'(?<!\\arraybackslash\})([pmb])\{', r'>{\\raggedright\\arraybackslash}\1{', spec)
+    # \sl* rules are defined by the mini theme (booktabs-like fallbacks in the preamble)
+    tab = [r'\begin{tabular}{%s}' % spec, r'    \sltabletop']
+    if header:
+        tab += [fmt(header, head=True), r'    \slheadrule']
+    body = [ fmt(r) for r in rows ]
+    tab += ('\n' + r'    \slrowrule' + '\n').join(body).split('\n') if body else []
+    tab += [r'    \sltablebottom', r'\end{tabular}']
+    tab = '\n'.join(tab)
+
+    if 'scale' in opts:
+        tab = r'\scalebox{%s}{%%' % opts['scale'] + '\n' + tab + '\n}'
+    return r'{\centering' + '\n' + tab + r'\par}'
+
+
+def sl_render_list(lines):
+    """ lines: list lines (bullets, continuations and blank lines) """
+    out = []
+    stack = []  # (indent, env)
+
+    def close_to(indent):
+        while stack and stack[-1][0] > indent:
+            _, env = stack.pop()
+            out.append('  ' * len(stack) + r'\end{%s}' % env)
+
+    for line in lines:
+        if not line.strip():
+            continue
+        m = sl_re_bullet.match(line)
+        if m:
+            indent = len(m.group(1).expandtabs(4))
+            env = 'itemize' if m.group(2) in '-*+' else 'enumerate'
+            close_to(indent)
+            if stack and stack[-1][0] == indent and stack[-1][1] != env:
+                close_to(indent - 1)
+            if not stack or stack[-1][0] < indent:
+                sep = '0.12cm' if not stack else '0.06cm'
+                out.append('  ' * len(stack) + r'\begin{%s}\itemsep%s' % (env, sep))
+                stack.append((indent, env))
+            out.append('  ' * len(stack) + r'\item ' + sl_inline(m.group(3)))
+        else:
+            # continuation of the previous item
+            out.append('  ' * len(stack) + '  ' + sl_inline(line.strip()))
+
+    close_to(-1)
+    return '\n'.join(out)
+
+
+def sl_is_list_line(line):
+    return sl_re_bullet.match(line) is not None
+
+
+def sl_render_blocks(lines, only_figures=None):
+    """ Render the body of a frame (or of a column) """
+
+    # count figure rows to share the available height
+    fig_rows = 0
+    has_other = False
+    n_other = 0
+    for line in lines:
+        st = line.strip()
+        if st.startswith('!') and len(st) > 1 and not st.startswith('!!'):
+            files, opts = sl_parse_figure(st)
+            cols = sl_figure_rows(len(files), opts)
+            fig_rows += (len(files) + cols - 1) // cols
+        elif st and not st.startswith('%'):
+            has_other = True
+            n_other += 1 if not st.startswith('|') else 0.7
+    if only_figures is None:
+        only_figures = not has_other
+
+    out = []
+    i = 0
+    n = len(lines)
+    while i < n:
+        line = lines[i]
+        st = line.strip()
+
+        if not st:
+            out.append('')
+            i += 1
+
+        elif st.startswith('%'):
+            i += 1
+
+        # code block
+        elif st.startswith('```'):
+            j = i + 1
+            code = []
+            while j < n and not lines[j].strip().startswith('```'):
+                code.append(lines[j])
+                j += 1
+            out.append(r'\begin{slcode}')
+            out.append(r'\begin{Verbatim}[fontsize=\small]')
+            out.extend(code)
+            out.append(r'\end{Verbatim}')
+            out.append(r'\end{slcode}')
+            i = j + 1
+
+        # raw latex environment
+        elif re.match(r'^\\begin\{([^}]*)\}', st):
+            env = re.match(r'^\\begin\{([^}]*)\}', st).group(1)
+            depth = 0
+            j = i
+            while j < n:
+                depth += lines[j].count(r'\begin{%s}' % env)
+                depth -= lines[j].count(r'\end{%s}' % env)
+                out.append(lines[j])
+                j += 1
+                if depth <= 0:
+                    break
+            i = j
+
+        # display math
+        elif st.startswith('$$') or st.startswith(r'\['):
+            close = '$$' if st.startswith('$$') else r'\]'
+            j = i
+            block = [st[2:]]
+            if close in st[2:]:
+                block = [st[2:st.rfind(close)]]
+            else:
+                j += 1
+                while j < n and close not in lines[j]:
+                    block.append(lines[j])
+                    j += 1
+                if j < n:
+                    block.append(lines[j][:lines[j].rfind(close)])
+            out.append(r'\[' + '\n'.join(block).strip() + r'\]')
+            i = j + 1
+
+        # figures
+        elif st.startswith('!') and len(st) > 1:
+            figs = []
+            while i < n and lines[i].strip().startswith('!'):
+                figs.append(sl_parse_figure(lines[i].strip()))
+                i += 1
+            out.append(sl_render_figures(figs, fig_rows, only_figures, n_other))
+
+        # table
+        elif st.startswith('|'):
+            tab = []
+            while i < n and lines[i].strip().startswith('|'):
+                tab.append(lines[i])
+                i += 1
+            out.append(sl_render_table(tab))
+
+        # list
+        elif sl_is_list_line(line):
+            block = []
+            while i < n:
+                l = lines[i]
+                if sl_is_list_line(l):
+                    block.append(l)
+                elif l.strip() and l[0] in ' \t' and not l.strip().startswith(('!', '|', '```', '%')):
+                    block.append(l)  # continuation
+                elif not l.strip():
+                    # keep the list open if it continues after the blank line
+                    k = i
+                    while k < n and not lines[k].strip():
+                        k += 1
+                    if k < n and (sl_is_list_line(lines[k]) or lines[k][0] in ' \t'):
+                        i = k
+                        continue
+                    break
+                else:
+                    break
+                i += 1
+            out.append(sl_render_list(block))
+
+        # plain text
+        else:
+            out.append(sl_inline(st))
+            i += 1
+
+    return '\n'.join(out)
+
+
+def sl_render_frame_body(lines):
+    """ Handle columns ('::: width' ... ':::') """
+
+    re_col = re.compile(r'^\s*:::\s*(.*)$')
+    if not any(re_col.match(l) for l in lines):
+        return sl_render_blocks(lines)
+
+    out = []
+    cur = []        # lines outside columns
+    cols = None     # list of (width, lines) while inside columns
+
+    def flush_cols():
+        known = sum(float(w) for w, _ in cols if w)
+        nfree = sum(1 for w, _ in cols if not w)
+        free = (1.0 - known) / nfree if nfree else 0
+        parts = []
+        for w, body in cols:
+            w = float(w) if w else free
+            parts.append(r'\begin{minipage}{%.3f\textwidth}' % w + '\n\\raggedright\n' +
+                         sl_render_blocks(body) + '\n' + r'\end{minipage}%')
+        out.append('\n'.join(parts))
+
+    for line in lines:
+        m = re_col.match(line)
+        if m:
+            arg = m.group(1).split()
+            if cols is None:
+                out.append(sl_render_blocks(cur))
+                cur = []
+                cols = []
+            if arg:
+                cols.append((arg[0], []))
+            else:
+                flush_cols()
+                cols = None
+        elif cols is not None and cols:
+            cols[-1][1].append(line)
+        else:
+            cur.append(line)
+
+    if cols:
+        flush_cols()
+    out.append(sl_render_blocks(cur))
+    return '\n'.join(out)
+
+
+def sl_to_tex(text):
+
+    meta = {'author': 'Francisco Alonso', 'institute': 'UNLP/IFLP', 'date': r'\today', 'logos': SL_DEFAULT_LOGOS}
+    preamble = []
+    frames = []   # (kind, title, lines)
+
+    in_header = True
+    in_code = False
+    for line in text.split('\n'):
+        line = line.rstrip()
+        st = line.strip()
+
+        if st.startswith('```'):
+            in_code = not in_code
+
+        if not in_code and (line.startswith('#') or st == '@backup'):
+            in_header = False
+            if st == '@backup':
+                frames.append(('backup', '', []))
+            elif line.startswith('#!'):
+                frames.append(('section', line[2:].strip(), []))
+            else:
+                frames.append(('frame', line.lstrip('#').strip(), []))
+            continue
+
+        if in_header:
+            if not st or st.startswith('%'):
+                continue
+            if st.startswith('\\'):
+                preamble.append(st)
+                continue
+            m = re.match(r'^(\w+)\s*:\s*(.*)$', st)
+            if m:
+                meta[m.group(1).lower()] = m.group(2).strip()
+            else:
+                print_warn('Ignoring header line: %s' % st)
+            continue
+
+        frames[-1][2].append(line)
+
+    tex = []
+    tex.append(r'%% Created with clatex from .sl file. Do not edit (edit the .sl instead)')
+    tex.append(r'\documentclass[center,%s,cm,aspectratio=%s]{beamer}' % (meta.get('fontsize', '9pt'), meta.get('aspect', '169')))
+    tex.append(r'\usetheme{mini}')
+    tex.append(r'\input{physics.tex}')
+    tex.append(r'\usepackage{booktabs}')
+    tex.append(r'\usepackage{array}')
+    tex.append(r'\usepackage{fancyvrb}')
+    # fallbacks if the theme does not define them (\usetheme[classic]{mini})
+    tex.append(r'\providecommand{\sectionframe}[1]{\begin{frame}\centering{\LARGE\textbf{#1}\par}\end{frame}}')
+    tex.append(r'\providecommand{\slhead}[1]{#1}')
+    tex.append(r'\providecommand{\sltabletop}{\toprule}')
+    tex.append(r'\providecommand{\slheadrule}{\midrule}')
+    tex.append(r'\providecommand{\slrowrule}{}')
+    tex.append(r'\providecommand{\sltablebottom}{\bottomrule}')
+    tex.append(r'\providecommand{\code}[1]{\texttt{#1}}')
+    tex.append(r'\ifdefined\slcode\else\newenvironment{slcode}{}{}\fi')
+    tex.extend(preamble)
+    tex.append('')
+    if 'title' in meta:
+        tex.append(r'\title{%s}' % meta['title'])
+    tex.append(r'\author{%s}' % meta['author'])
+    tex.append(r'\institute{%s}' % meta['institute'])
+    tex.append(r'\date[%s]{%s}' % (meta.get('meeting', ''), meta['date']))
+    logos = meta['logos'].split()
+    if logos and logos[0].lower() != 'none':
+        tex.append(r'\titlegraphic{%s}' % r'\hspace{0.8cm}'.join(r'\img{0.12}{%s}' % l for l in logos))
+    tex.append('')
+    tex.append(r'\begin{document}')
+    tex.append(r'\centering')
+    tex.append('')
+
+    if 'title' in meta:
+        tex.append(r'\begin{frame}[plain]')
+        tex.append(r'  \titlepage')
+        tex.append(r'\end{frame}')
+        tex.append('')
+
+    has_backup = False
+    for kind, title, lines in frames:
+
+        if kind == 'backup':
+            tex.append(r'\backupbegin')
+            tex.append('')
+            has_backup = True
+            continue
+
+        if kind == 'section':
+            tex.append(r'\sectionframe{%s}' % sl_inline(title))
+            tex.append('')
+            continue
+
+        # strip empty lines at begin/end
+        while lines and not lines[0].strip():
+            lines.pop(0)
+        while lines and not lines[-1].strip():
+            lines.pop()
+
+        fragile = any(l.strip().startswith('```') or 'Verbatim' in l for l in lines)
+        opts = '[fragile]' if fragile else ''
+        tex.append(r'\begin{frame}%s{%s}' % (opts, sl_inline(title)))
+        tex.append(r'\raggedright')
+        tex.append('')
+        tex.append(sl_render_frame_body(lines))
+        tex.append('')
+        tex.append(r'\end{frame}')
+        tex.append('')
+
+    if has_backup:
+        tex.append(r'\backupend')
+        tex.append('')
+
+    tex.append(r'\end{document}')
+    tex.append('')
+
+    return '\n'.join(tex)
+
+
+def create_slides_tex(input_sl, output_tex):
+    text = open(input_sl, encoding='utf-8').read()
+    with open(output_tex, 'wt', encoding='utf-8') as of:
+        of.write(sl_to_tex(text))
+
+
 def convert_image(fname):
     iname = fname
     oname = os.path.splitext(fname)[0] + '.pdf'
@@ -863,16 +1544,12 @@ try:
             self._compiling = False
 
         def on_any_event(self, event):
-            if event.is_directory:
+            if event.is_directory or self._compiling:
                 return None
-            elif event.event_type == 'created':
-                # Event is created, you can process it now
-                # print("Watchdog received created event - % s." % event.src_path)
-                pass
-            elif event.event_type == 'modified':
-                # Event is modified, you can process it now
-                # print("Watchdog received modified event - % s." % event.src_path)
-                if event.src_path in self._watch_files:
+            # editors may save by writing a tmp file and renaming it (moved/created)
+            if event.event_type in ('modified', 'created', 'moved'):
+                path = getattr(event, 'dest_path', '') or event.src_path
+                if os.path.realpath(path) in self._watch_files:
                     self.recompile(event)
 
 
@@ -884,7 +1561,7 @@ try:
 
             main_dir = os.path.dirname(os.path.realpath(main_tex))
 
-            event_handler = Handler(main_tex, tmp_tex, main_pdf, input_type, dependencies=[])
+            event_handler = Handler(main_tex, tmp_tex, main_pdf, input_type, dependencies=dependencies)
 
             self.observer.schedule(event_handler, main_dir, recursive=True)
             self.observer.start()
@@ -967,6 +1644,10 @@ def _prepare_plots(inputs):
 
 def _prepare_tex(main_tex, tmp_tex):
 
+    # the output dir may have been removed meanwhile (e.g. 'clatex -c' while 'clatex -w' runs)
+    if clatex_dir is not None:
+        os.makedirs(clatex_dir, exist_ok=True)
+
     main_name = os.path.splitext(os.path.basename(main_tex))[0]
     main_pdf = '%s.pdf' % main_name if args.output is None else args.output
 
@@ -980,6 +1661,8 @@ def _prepare_tex(main_tex, tmp_tex):
         input_type = 'table'
     elif main_tex.endswith('.py'):
         input_type = 'python'
+    elif main_tex.endswith('.sl'):
+        input_type = 'slides'
 
     # check tikz/table/plain
     if input_type is None:
@@ -1014,6 +1697,12 @@ def _prepare_tex(main_tex, tmp_tex):
 
         print_info('Creating tex %s --> %s' % (main_tex, tmp_tex))
         create_python_text(main_tex, tmp_py, tmp_tex)
+
+    elif input_type == 'slides':
+        tmp_tex = get_clatex_path('%s.tex' % main_name) if args.tex is None else args.tex
+
+        print_info('Creating tex %s --> %s' % (main_tex, tmp_tex))
+        create_slides_tex(main_tex, tmp_tex)
 
     elif input_type == 'tikz':
         tmp_tex = get_clatex_path('%s.tex' % main_name) if args.tex is None else args.tex
@@ -1088,7 +1777,7 @@ def main():
     parser.add_argument('-g', dest='debug', action='store_true', help='Show warnings')
     parser.add_argument('-q', dest='quiet', action='store_true', help='No prints to std out')
     parser.add_argument('-o', dest='output',  help='Output pdf name')
-    parser.add_argument('-p', dest='open_pdf', action='store_true', help='Open final pdf')
+    parser.add_argument('-s', dest='open_pdf', action='store_true', help='Open final pdf')
     parser.add_argument('-v', dest='verbose', action='store_true', help='Show latex output')
     parser.add_argument('-b', dest='bibtex', action='store_true', help='Compile bibliography using bibtex')
     parser.add_argument('-a', dest='fast', action='store_true', help='Compile only once')
@@ -1119,6 +1808,7 @@ def main():
     # Templates
     parser.add_argument('--sl', dest='slides', help='Create slides template')
     parser.add_argument('--sd', dest='slidesdir', help='Create slides directory with template')
+    parser.add_argument('--new', dest='new_sl', help='Create simplified slides template (.sl)')
 
 
     global args
@@ -1142,7 +1832,17 @@ def main():
     #
     # Templates (create and exit!)
     #
-    if args.slidesdir is not None:
+    if args.new_sl is not None:
+        name = args.new_sl if args.new_sl.endswith('.sl') else '%s.sl' % args.new_sl
+        if os.path.exists(name):
+            print_err('%s already exists' % name)
+            return 1
+        with open(name, 'w+') as f:
+            f.write(template_sl)
+        print_good('Slides template created: %s' % name)
+        return 0
+
+    elif args.slidesdir is not None:
         name = args.slidesdir
 
         os.system('mkdir -p %s' % name)

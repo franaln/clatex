@@ -10,10 +10,10 @@ _clatex()
   COMPREPLY=()
   cur="${COMP_WORDS[COMP_CWORD]}"
   prev="${COMP_WORDS[COMP_CWORD-1]}"
-  opts="-h --help -f -c -g -q -o -p -v -b -a -j -t --onlytex -z -k --tikz --table --plain --plots --filter -w -e --engine --sl --sd"
+  opts="-h --help -f -c -g -q -o -p -v -b -a -j -t --onlytex -z -k --tikz --table --plain --plots --filter -w -e --engine --sl --sd --new --cmp -s"
 
   if [[ "$cur" != -* ]]; then
-        _filedir '@(tex|py)'
+        _filedir '@(tex|py|sl)'
   else
       COMPREPLY=( $( compgen -W "$opts" -- "$cur" ) )
   fi
