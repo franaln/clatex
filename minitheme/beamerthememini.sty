@@ -1,0 +1,592 @@
+% ----------
+% mini theme
+% ----------
+%
+% \usetheme{mini}            iflp-hep style (lavender title band, like themes/iflp-hep.css)
+% \usetheme[classic]{mini}   previous style (white title, blue bullets)
+
+\newif\ifmini@classic
+\DeclareOptionBeamer{classic}{\mini@classictrue}
+\ProcessOptionsBeamer
+
+% packages
+\usepackage[none]{hyphenat}
+\usepackage{etex}
+\usepackage[utf8]{inputenc}
+%%\usepackage[spanish]{babel} %% Uncomment for spanish slides
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{fancyhdr}
+\usepackage{float}
+%%\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{hyperref} % links
+\usepackage{pstricks,pst-grad}
+\usepackage[percent]{overpic}
+\usepackage[absolute,overlay]{textpos}
+
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows,shapes,shadows,positioning}
+
+\renewcommand{\arraystretch}{1.5}
+\setbeamersize{text margin left=0.2cm}
+\setbeamersize{text margin right=0.2cm}
+
+
+% fonts
+\usepackage[no-math]{fontspec}
+\usepackage[T1]{fontenc}
+
+% text: Noto Sans, mono: Noto Sans Mono
+\usepackage[sfdefault]{noto}
+% \textrm (e.g. \GeV in text mode, physics.tex) also in Noto Sans, not Noto Serif
+\setmainfont{NotoSans}[Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+
+% math: Noto Sans Math (Latin Modern Math if it is not installed)
+\usefonttheme{professionalfonts}  % don't let beamer replace the math fonts
+\usepackage{unicode-math}
+\IfFontExistsTF{Noto Sans Math}{\setmathfont{Noto Sans Math}}{}
+% \mathrm/\mathsf (used in \pt, \GeV, ...) also in Noto Sans
+\setmathrm{NotoSans}[Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\setmathsf{NotoSans}[Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+% old talks use \bm (bm package doesn't work with unicode-math)
+\providecommand{\bm}[1]{\symbf{#1}}
+%% \setmainfont{Avenir Next LT Pro}
+
+%% \setmainfont{TeX Gyre Heros}
+%% \setsansfont{TeX Gyre Heros} % ~ Helvetica
+%% \setmathrm{TeX Gyre Heros}
+%% \setmonofont{TeX Gyre Cursor}
+
+\setbeamerfont{title}{size=\fontsize{32}{28}, series=\bfseries}
+\setbeamerfont{author}{size=\fontsize{10}{9}}
+\setbeamerfont{institute}{size=\normalsize}
+\setbeamerfont{date}{size=\normalsize}
+\setbeamerfont{subtitle}{size=\normalsize}
+
+\setbeamerfont{frametitle}{size=\Huge, series=\bfseries}
+\setbeamerfont{page number in head/foot}{size=\tiny}
+
+\setbeamerfont{itemize/enumerate body}{size=\small}
+\setbeamerfont{itemize/enumerate subbody}{size=\small}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\small}
+
+\setbeamerfont{section title}{size=\Large, series=\bfseries}
+\setbeamerfont{block title}{size=\normalsize, series=\bfseries}
+\setbeamerfont{block title alerted}{size=\normalsize, series=\bfseries}
+
+
+
+% -------
+% colours
+% -------
+
+%% basic colours
+\definecolor{mini-black}{HTML}{353131}
+\definecolor{mini-white}{HTML}{FFFFFF}
+%% \definecolor{mini-blue}{HTML}{4074E2}
+%% \definecolor{mini-blue}{HTML}{405AE2}
+%% \definecolor{mini-blue}{HTML}{1B6AB9}
+\definecolor{mini-blue}{HTML}{1D3D75}
+\definecolor{mini-orange}{HTML}{E34C3D}
+\definecolor{mini-grey}{HTML}{636565}
+
+%% extra colours
+\definecolor{mini-darkgrey}{HTML}{333333}
+\definecolor{mini-lightblue}{HTML}{B1BECA}
+\definecolor{mini-pink}{HTML}{FF65B2}
+%\definecolor{mini-pink}{HTML}{B91B5D}
+\definecolor{mini-green}{HTML}{6CC05A}
+
+%% \setbeamercolor{enumerate item}{fg=mini-blue}
+%% \setbeamercolor{alerted text}{fg=mini-blue}
+%% \setbeamercolor{section in toc}{fg=mini-black}
+
+%% %% \setbeamercolor{block title}{bg=MiniLightBlue,fg=MiniBlack}
+%% %% \setbeamercolor{block body}{bg=MiniLightBlue,fg=MiniBlack}
+
+%% %$ make the itemize bullets pixelated >
+%% \setbeamertemplate{itemize item}{
+%%   \tikz{
+%%     \draw[draw=none] (0, 0.00) rectangle (0, 0.02);
+%%     \draw[draw=none,fill=mini-blue] (0, 0.11) circle (0.04);
+%%     }
+%% }
+
+%% %% make the subitems also pixelated >, but a little smaller and gray
+%% \setbeamertemplate{itemize subitem}{
+%%     \tikz{
+%%       \draw[draw=none] (0, 0.00) rectangle (0, 0.02);
+%%       \draw[draw=none,fill=mini-grey] (0, 0.11) circle (0.04);
+%%     }
+%% }
+
+\setbeamercolor{title}{fg=mini-blue}
+\setbeamercolor{author}{fg=mini-black}
+
+\setbeamercolor{frametitle}{fg=mini-black, bg=mini-white}
+\setbeamercolor{footline}{fg=mini-black, bg=mini-white}
+
+\setbeamercolor{enumerate item}{fg=mini-blue}
+\setbeamercolor{section in toc}{fg=mini-black}
+\setbeamercolor{normal text}{fg=mini-black}
+
+\setbeamertemplate{itemize item}{\icircle{mini-blue}}
+\setbeamertemplate{itemize subitem}{\icircle{mini-grey}}
+\setbeamertemplate{itemize subsubitem}{\iemptycircle{mini-blue}}
+
+
+%
+% %
+
+\setlength\labelsep   {\dimexpr\labelsep - 0.4em\relax}
+\setlength\leftmargini{\dimexpr\leftmargini - 0.4em\relax}
+
+\setbeamertemplate{block begin}{%
+  \vspace*{1ex}
+  \begin{beamercolorbox}[%
+    ht=2.4ex,
+    dp=1ex,
+    leftskip=1ex,
+    rightskip=2ex]{block title}
+    \usebeamerfont{block title}\insertblocktitle
+  \end{beamercolorbox}%
+  \vspace*{-2pt}
+  \begin{beamercolorbox}[%
+    dp=1ex,
+    leftskip=1ex,
+    rightskip=1ex,
+    vmode]{block body}%
+    \usebeamerfont{block body}%
+}
+\setbeamertemplate{block end}{%
+  \end{beamercolorbox}
+ \vspace*{0.2ex}
+}
+
+\addtobeamertemplate{block begin}{%
+  \setbeamercolor{itemize item}{fg=mini-black}
+  \setbeamertemplate{itemize item}{-}
+}{}
+
+
+
+\setbeamertemplate{navigation symbols}{} % disable navigation
+\setbeamertemplate{title page}{} % custom draw the title page above
+\setbeamertemplate{frametitle}{} % again, manually draw the frame title above
+\setbeamertemplate{caption}{\tiny\insertcaption} % disable "Figure:" in the captions
+\setbeamertemplate{caption label separator}{}
+
+% use \makeatletter for our progress bar definitions
+%% \makeatletter
+%% \newcount\progressbar@tmpcounta % auxiliary counter
+%% \newcount\progressbar@tmpcountb % auxiliary counter
+%% \newdimen\progressbar@pbwidth % progressbar width
+%% \newdimen\progressbar@tmpdim % auxiliary dimension
+
+%% \newdimen\slidewidth % auxiliary dimension
+%% \newdimen\slideheight % auxiliary dimension
+
+%% % make the progress bar go across the screen
+%% \progressbar@pbwidth=\the\paperwidth
+%% \slidewidth=\the\paperwidth
+%% \slideheight=\the\paperheight
+
+%% \setbeamertemplate{footline}{
+%%   \progressbar@tmpcounta=\insertframenumber
+%%   \progressbar@tmpcountb=\inserttotalframenumber
+%%   \progressbar@tmpdim=\progressbar@pbwidth
+%%   \multiply\progressbar@tmpdim by \progressbar@tmpcounta
+%%   \divide\progressbar@tmpdim by \progressbar@tmpcountb
+
+%%   \begin{tikzpicture}
+
+%%     \draw[fill=mini-white,draw=none] (0cm,0cm) rectangle (\slidewidth,0.05cm);
+%%     \draw[fill=mini-white,draw=none] (0cm,0cm) rectangle (\progressbar@tmpdim,0.05cm);
+
+%%     \node[anchor=south east,color=mini-grey,font=\tiny,scale=0.8] at (\slidewidth,0.08cm) {\insertframenumber/\inserttotalframenumber};%
+
+%%   \end{tikzpicture}
+%% }
+%% \makeatother
+
+%% \setbeamertemplate{headline}{}
+%% \setbeamertemplate{frametitle}{
+%%   \begin{tikzpicture}
+%%     % title bar
+%%     \fill[color=mini-white] (0cm, \slideheight-0.70cm) rectangle (\slidewidth,\slideheight);
+%%     \node[anchor=north west,text width=\slidewidth-1cm,font=\Huge\bf,inner ysep=0.1cm,color=mini-blue] at (0,\slideheight) {\insertframetitle};
+%%   \end{tikzpicture}
+%% }
+
+
+%% \makeatletter
+%% \setbeamertemplate{title page}{%
+%%   \hspace*{-\beamer@leftmargin}%
+%%   \begin{tikzpicture}
+%%     % set up the entire slide as the canvas
+%%     \useasboundingbox (0,0) rectangle (\slidewidth,\slideheight);
+
+%%     % the background
+%%     \fill[color=mini-white] (0,0) rectangle(\the\paperwidth,\the\paperheight);
+
+%%     % draw the actual text
+%%     \node[anchor=south west,text width=\slidewidth-1cm,inner sep=0, outer sep=0, font=\fontsize{24}{22}\selectfont\bf, color=mini-blue] at (0.5cm,5cm) {\baselineskip=1.25cm\inserttitle\par};
+
+%%     \ifx\author\@empty\else
+%%     \node[anchor=south west,align=left,color=mini-black,font=\normalsize] at (0.5cm,3cm) {\insertauthor};
+%%     \fi
+%%     \ifx\insertinstitute\@empty\else
+%%     \node[anchor=south west,align=left,color=mini-black] at (0.5cm,2.5cm) {\insertinstitute};
+%%     \fi
+%%     \ifx\insertshortdate\@empty\else
+%%     \node[anchor=south west,align=left,color=mini-black] at (0.5cm,1.0cm) {\insertshortdate};
+%%     \fi
+%%     \ifx\insertdate\@empty\else
+%%     \node[anchor=south west,align=left,color=mini-black] at (0.5cm,0.5cm) {\insertdate};
+%%     \fi
+%%     \ifx\inserttitlegraphic\@empty\else
+%%     \node[anchor=south east] at(\slidewidth-0.5cm,0.5cm) {\inserttitlegraphic};
+%%     \fi
+%%   \end{tikzpicture}%
+%% }
+%% \makeatother
+
+
+% make the progress bar go across the screen
+\newdimen\slidewidth % auxiliary dimension
+\newdimen\slideheight % auxiliary dimension
+\slidewidth=\the\paperwidth
+\slideheight=\the\paperheight
+
+\setbeamertemplate{headline}{}
+
+\setbeamertemplate{footline}{
+  \hfill%
+  \begin{beamercolorbox}[wd=1cm, sep=1.2ex, right, ignorebg]{footline}%
+    \usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+}
+
+\setbeamertemplate{frametitle}{
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth, sep=4pt, leftskip=0.2cm, rightskip=0.2cm]{frametitle}%
+  \insertframetitle%
+  \end{beamercolorbox}%
+  \vspace*{-0.1cm}%
+}
+
+
+%% \makeatletter
+\setbeamertemplate{title page}{%
+  \hspace*{-\beamer@leftmargin}%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\slidewidth,\slideheight);
+    \fill[color=mini-white] (0,0) rectangle(\the\paperwidth,\the\paperheight);
+
+    \ifx\inserttitle\@empty\else%
+    \node[text centered, anchor=south west, text width=\slidewidth, inner sep=0, outer sep=0, font=\usebeamerfont{title}, color=mini-blue] at (0.0cm, 5.5cm) {\baselineskip=1.25cm\inserttitle\par};%
+    %\node[anchor=south west, text width=\slidewidth, inner sep=0, outer sep=0, font=\usebeamerfont{title}, color=mini-blue] at (0.5cm, 5.5cm) {\baselineskip=1.25cm\inserttitle\par};%
+    \fi
+    %% \ifx\insertsubtitle\@empty\else%
+    %% %%\node[anchor=south west,color=mini-black,text width=\slidewidth-1cm,inner sep=0,outer sep=0,font=\usebeamerfont{subtitle}] at (0.5cm, 4cm) {\baselineskip=1.25cm\insertsubtitle\par};%
+    %% \node[text centered, anchor=south west, color=mini-blue, font=\usebeamerfont{subtitle}, text width=\slidewidth] at (0.0cm,4cm) {\insertsubtitle};
+    %% \fi
+    \ifx\author\@empty\else
+    \node[text centered, anchor=south west, color=mini-black, font=\usebeamerfont{author},text width=\slidewidth] at (0.0cm,4.0cm) {\insertauthor};
+    %\node[anchor=south west, color=mini-black, font=\usebeamerfont{author},text width=\slidewidth] at (0.5cm,4.0cm) {\insertauthor};
+    \fi
+    \ifx\insertinstitute\@empty\else
+    \node[text centered, anchor=south west, color=mini-black, font=\usebeamerfont{institute}, text width=\slidewidth] at (0.0cm,3.5cm) {\insertinstitute};
+    %\node[anchor=south west, color=mini-black, font=\usebeamerfont{institute}, text width=\slidewidth] at (0.5cm,3.5cm) {\insertinstitute};
+    \fi
+    \ifx\insertshortdate\@empty\else
+    \node[anchor=south west,align=left,color=mini-black] at (0.5cm,1.0cm) {\insertshortdate};
+    \fi
+    \ifx\insertdate\@empty\else
+    \node[anchor=south west,align=left,color=mini-black] at (0.5cm,0.5cm) {\insertdate};
+    \fi
+    \ifx\inserttitlegraphic\@empty\else
+    \node[anchor=south east] at (\slidewidth-0.5cm,0.5cm) {\inserttitlegraphic};
+    \fi
+  \end{tikzpicture}%
+}
+%% \makeatother
+
+%%
+% -------------
+% Tikz bullets
+% -------------
+\newcommand{\icircle}[1]{
+  %% \tikz[baseline={(a.south)}]{
+  %%   %% \draw[draw=none,fill=#1] (0, 0) circle (0.05);
+  %%   \node[draw, circle, #1, fill=#1, inner sep=1pt, minimum size=0.9mm] (a) {};
+  %% }
+  \tikz{
+    \draw[draw=none] (0, 0.00) rectangle (0, 0.05);
+    \draw[#1,fill=#1] (0,0.11) circle (0.05);
+    }
+}
+
+\newcommand{\iemptycircle}[1]{
+  \tikz{
+    \draw[draw=none] (0, 0.00) rectangle (0, 0.02);
+    \draw[draw=#1] (0, 0.11) circle (0.05);
+    }
+}
+
+\newcommand{\ipixarrow}[1]{
+  \tikz{
+    \draw[draw=none] (0, 0.00) rectangle (0, 0.02);
+    \draw[fill=#1,draw=none] (0, 0.02) rectangle (0.05, 0.07);
+    \draw[fill=#1,draw=none] (0.05, 0.07) rectangle (0.10, 0.12);
+    \draw[fill=#1,draw=none] (0, 0.12) rectangle (0.05, 0.17);
+  }
+}
+
+\newcommand{\iarrow}[1]{
+  \tikz {
+    \draw[draw=none] (0, 0.00) rectangle (0, 0.10);
+    \draw[#1,->,line width=0.7] (0.05,0.10) -- (0.28,0.10);
+  }
+}
+
+% -----------------
+%  Custom commands
+% -----------------
+\newcommand{\img}[2]{\includegraphics[width=#1\textwidth]{#2}}
+\newcommand{\overimg}[4]{\begin{overpic}[width=#1\textwidth]{#2} \put(#3){\tiny #4} \end{overpic}}
+
+\newcommand{\vsp}{\vspace{0.1cm}}
+\newcommand{\vspp}{\vspace{0.2cm}}
+\newcommand{\vsppp}{\vspace{0.3cm}}
+\newcommand{\vspppp}{\vspace{0.4cm}}
+\newcommand{\vsppppp}{\vspace{0.5cm}}
+\newcommand{\vsP}{\vspace{1cm}}
+
+\newcommand{\ivsp}{\vspace{-0.1cm}}
+\newcommand{\ivspp}{\vspace{-0.2cm}}
+\newcommand{\ivsppp}{\vspace{-0.3cm}}
+\newcommand{\ivspppp}{\vspace{-0.4cm}}
+\newcommand{\ivsppppp}{\vspace{-0.5cm}}
+\newcommand{\ivsP}{\vspace{-1cm}}
+
+\newcommand{\centered}[1]{\begin{center} #1 \end{center}}
+\newcommand{\oneitem}[1]{\begin{itemize} \item #1 \end{itemize}}
+\newcommand{\oneitemcustom}[2]{\begin{itemize} \item[#1] #2 \end{itemize}}
+\newcommand{\colorarrow}[1]{\tikz[baseline] {\draw[#1,->,line width=0.7] (0,0.1) -- (0.3,0.1);}}
+
+\newcommand{\cemph}[1]{{\color{mini-orange}#1}}
+
+%% \newcommand{\beginbackup}{\begin{frame}\onlytitle{Backup}\end{frame}}
+%% \newcommand{\hr}{\begin{center} \line(1,0){350} \end{center}}
+%% \newcommand{\titlesp}{\vspace{1cm}}
+
+%% \newcommand{\llink}[2]{%
+%%   \href{#1}{{\color{mini-orange} \underline{#2}}}%
+%% }
+
+\newcommand{\llink}[2]{%
+  \href{#1}{{\color{mini-orange}\underline{#2}}}%
+}
+
+
+% -------------
+%  Tikz shapes
+% -------------
+\newcommand{\crd}[1]{\tikz[overlay, remember picture, baseline=.5ex]\coordinate (#1);}
+
+%% \newcommand{\redbg}[1]{\tikz[baseline] \node[rectangle,thick,fill=red!30,anchor=base]{#1};}
+%% \newcommand{\bluebg}[1]{\tikz[baseline] \node[rectangle,thick,fill=mini-b!50,anchor=base]{#1};}
+%% \newcommand{\greenbg}[1]{\tikz[baseline] \node[rectangle,thick,fill=green!30,anchor=base]{#1};}
+%% \newcommand{\graybg}[1]{\tikz[baseline] \node[rectangle,thick,fill=black!30,anchor=base]{#1};}
+%% \newcommand{\tikztag}[1]{\tikz[baseline] \node [coordinate] (#1) {};}
+
+% backup slides
+\newcommand{\backupbegin}{
+  \newcounter{framenumberappendix}
+  \setcounter{framenumberappendix}{\value{framenumber}}
+
+  \begin{frame}{}
+
+    {\fontsize{2cm}{1em}\selectfont \textsc{Backup}}
+
+  \end{frame}
+}
+\newcommand{\backupend}{
+  \addtocounter{framenumberappendix}{-\value{framenumber}}
+  \addtocounter{framenumber}{\value{framenumberappendix}}
+}
+
+% new environments
+\renewenvironment{column}
+{\begin{minipage}[t][5cm][c]{0.5\textwidth}
+    \centering
+}
+{
+  \end{minipage}%%
+}
+
+\newcommand{\bi}{\begin{itemize}}
+\newcommand{\ei}{\end{itemize}}
+\newcommand{\ig}{\includegraphics}
+
+\newcommand{\asterisk}{∗}
+
+
+% =====================================================================
+%  iflp-hep style (after themes/iflp-hep.css). Overrides the templates
+%  above unless the theme is loaded with the 'classic' option.
+% =====================================================================
+\ifmini@classic\else
+
+\RequirePackage{booktabs}
+\RequirePackage{colortbl}
+\RequirePackage{tcolorbox}
+
+% colours (css: --lavender, --ink, table lines, code)
+\definecolor{mini-lavender}{HTML}{D8E2FF}
+\definecolor{mini-ink}{HTML}{111111}
+\definecolor{mini-rowline}{HTML}{E0DCED}
+\definecolor{mini-codebg}{HTML}{F0EEF8}
+\definecolor{mini-codedark}{HTML}{1E1E2E}
+\definecolor{mini-codefg}{HTML}{CDD6F4}
+
+% geometry (1280x720 px -> 16x9 cm: 1 px = 0.0125 cm)
+\newlength\mini@padx   \setlength\mini@padx{0.31cm}    % 25 px
+\newlength\mini@padxl  \setlength\mini@padxl{0.62cm}   % 50 px
+\newlength\mini@bandh  \setlength\mini@bandh{1.31cm}   % 105 px
+\newlength\mini@gap    \setlength\mini@gap{0.15cm}     % (+ beamer top skip ~ 32 px)
+
+\setbeamersize{text margin left=\mini@padx}
+\setbeamersize{text margin right=\mini@padx}
+
+% content starts below the band (css), not vertically centred
+\beamer@centeredfalse
+
+% extra bold Noto for titles (css font-weight: 800)
+\IfFontExistsTF{NotoSans-ExtraBold.ttf}{%
+  \newfontfamily\mini@xbold{NotoSans}[Extension=.ttf, UprightFont=*-ExtraBold, BoldFont=*-ExtraBold]%
+}{\newcommand\mini@xbold{\bfseries}}
+
+\setbeamercolor{normal text}{fg=mini-ink}
+\setbeamercolor{structure}{fg=mini-ink}
+\setbeamercolor{title}{fg=mini-ink}
+\setbeamercolor{author}{fg=mini-ink}
+\setbeamercolor{frametitle}{fg=mini-ink, bg=mini-lavender}
+\setbeamercolor{footline}{fg=mini-ink}
+\setbeamercolor{enumerate item}{fg=mini-ink}
+\setbeamercolor{itemize item}{fg=mini-ink}
+\setbeamercolor{itemize subitem}{fg=mini-ink}
+
+% lists: "•", "◦", "–"; bold numbers
+\setlength\labelsep{0.45em}
+\setbeamertemplate{itemize item}{\textbullet}
+\setbeamertemplate{itemize subitem}{\raisebox{0.1ex}{$\circ$}}
+\setbeamertemplate{itemize subsubitem}{\textendash}
+\setbeamertemplate{enumerate item}{\textbf{\insertenumlabel.}}
+\setbeamertemplate{enumerate subitem}{\textbf{\insertsubenumlabel.}}
+
+% frame title inside the lavender band; long titles are made smaller
+\newsavebox\mini@titlebox
+\newlength\mini@titlew
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \setlength\mini@titlew{\dimexpr\paperwidth-2\mini@padx\relax}%
+  \sbox\mini@titlebox{\mini@xbold\fontsize{22}{26}\selectfont\insertframetitle}%
+  \ifdim\wd\mini@titlebox>\mini@titlew
+    \def\mini@titlefont{\mini@xbold\fontsize{15}{17}\selectfont}%
+  \else
+    \def\mini@titlefont{\mini@xbold\fontsize{22}{26}\selectfont}%
+  \fi
+  % zero-width box shifted to the paper edge: full-width band, no overfull box
+  \makebox[\linewidth][l]{\hspace*{-\beamer@leftmargin}%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\paperwidth,\mini@bandh);
+    \fill[mini-lavender] (0,0) rectangle (\paperwidth,\mini@bandh);
+    \node[anchor=west, inner sep=0, text width=\mini@titlew, align=left,
+          text=mini-ink, font=\mini@titlefont] at (\mini@padx,0.5\mini@bandh) {\insertframetitle};
+  \end{tikzpicture}}%
+  \par\vspace*{\mini@gap}%
+}
+
+% page number only, bottom right (css: right 32 px, bottom 22 px)
+\setbeamertemplate{footline}{%
+  \hfill\usebeamercolor[fg]{footline}\fontsize{7}{8}\selectfont\insertframenumber\hspace*{0.4cm}%
+  \vspace*{0.28cm}%
+}
+
+% full-page backgrounds (title and section/divider slides) are drawn in the
+% background template, so their position does not depend on the frame layout
+\def\mini@bgmode{}
+\def\mini@bgtitle{title}
+\def\mini@bgsection{section}
+\def\mini@sectiontext{}
+
+\setbeamertemplate{title page}{\gdef\mini@bgmode{title}}
+
+\setbeamertemplate{background}{%
+  \ifx\mini@bgmode\mini@bgtitle
+    \begin{tikzpicture}
+      \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
+      \fill[mini-lavender] (0,0) rectangle (\paperwidth,\paperheight);
+      % title: top left (css padding 80 px top, 50 px left; max width 920 px)
+      \node[anchor=north west, inner sep=0, text width=11.5cm, align=left, text=mini-ink,
+            font=\mini@xbold\fontsize{30}{36}\selectfont]
+        at (\mini@padxl, \paperheight-1.0cm) {\inserttitle};
+      % author / institute / date / meeting: bottom left
+      \node[anchor=south west, inner sep=0, align=left, text=mini-ink]
+        at (\mini@padxl, 0.7cm) {%
+          {\fontsize{11}{14}\selectfont\insertauthor}\\[0.1cm]
+          {\fontsize{8}{11}\selectfont\insertinstitute}\\[0.9cm]
+          {\fontsize{8}{11}\selectfont\itshape\insertdate}\\
+          {\fontsize{8}{11}\selectfont\itshape\insertshortdate{}}};
+      % logos: bottom right
+      \node[anchor=south east, inner sep=0] at (\paperwidth-0.75cm, 0.6cm) {\inserttitlegraphic};
+    \end{tikzpicture}%
+  \else\ifx\mini@bgmode\mini@bgsection
+    \begin{tikzpicture}
+      \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
+      \fill[mini-lavender] (0,0) rectangle (\paperwidth,\paperheight);
+      \node[anchor=west, inner sep=0, text width=\paperwidth-2\mini@padx, align=left,
+            text=mini-ink, font=\mini@xbold\fontsize{22}{28}\selectfont]
+        at (\mini@padx, 0.5\paperheight) {\mini@sectiontext};
+    \end{tikzpicture}%
+  \fi\fi
+  \gdef\mini@bgmode{}%
+}
+
+% section / divider slide (css class 'divider')
+\newcommand{\sectionframe}[1]{%
+  \begin{frame}[plain]
+    \gdef\mini@bgmode{section}\gdef\mini@sectiontext{#1}%
+  \end{frame}%
+}
+
+% backup slides: divider slide, page numbers continue from the main talk
+\renewcommand{\backupbegin}{%
+  \newcounter{framenumberappendix}%
+  \setcounter{framenumberappendix}{\value{framenumber}}%
+  \sectionframe{Backup}%
+}
+
+% tables (used by .sl tables): bold header, thin light lines between rows
+\newcommand{\slhead}[1]{\textbf{#1}}
+\newcommand{\sltabletop}{}
+\newcommand{\slheadrule}{\arrayrulecolor{mini-ink}\specialrule{0.6pt}{0pt}{0pt}}
+\newcommand{\slrowrule}{\arrayrulecolor{mini-rowline}\specialrule{0.5pt}{0pt}{0pt}}
+\newcommand{\sltablebottom}{}
+
+% inline code (css: light background, rounded)
+\newtcbox{\code}{on line, colback=mini-codebg, colframe=mini-codebg, boxrule=0pt,
+  arc=1pt, boxsep=0.5pt, left=1.5pt, right=1.5pt, top=0.5pt, bottom=0.5pt,
+  fontupper=\ttfamily\small}
+
+% code blocks (css: dark rounded box)
+\newtcolorbox{slcode}{colback=mini-codedark, colframe=mini-codedark, coltext=mini-codefg,
+  boxrule=0pt, arc=1.5mm, left=0.3cm, right=0.3cm, top=0.15cm, bottom=0.15cm}
+
+\fi
