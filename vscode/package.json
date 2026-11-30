@@ -1,0 +1,26 @@
+{
+  "name": "clatex-sl",
+  "displayName": "clatex slides (.sl)",
+  "description": "Syntax highlighting for clatex simplified slides (.sl)",
+  "version": "0.1.0",
+  "publisher": "falonso",
+  "engines": { "vscode": "^1.60.0" },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "clatex-sl",
+        "aliases": ["clatex slides", "sl"],
+        "extensions": [".sl"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "clatex-sl",
+        "scopeName": "text.clatex.sl",
+        "path": "./syntaxes/sl.tmLanguage.json"
+      }
+    ]
+  }
+}
