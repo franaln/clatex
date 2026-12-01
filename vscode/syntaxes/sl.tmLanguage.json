@@ -7,6 +7,15 @@
       "include": "#comment"
     },
     {
+      "include": "#python-block"
+    },
+    {
+      "include": "#for"
+    },
+    {
+      "include": "#end"
+    },
+    {
       "include": "#header"
     },
     {
@@ -206,10 +215,13 @@
       "name": "meta.figure.clatex",
       "patterns": [
         {
+          "include": "#placeholder"
+        },
+        {
           "include": "#option"
         },
         {
-          "match": "\\S+",
+          "match": "[^\\s{]+|\\{",
           "name": "string.unquoted.filename.clatex"
         }
       ]
@@ -280,6 +292,9 @@
     },
     "inline": {
       "patterns": [
+        {
+          "include": "#placeholder"
+        },
         {
           "include": "#inline-math"
         },
@@ -433,6 +448,63 @@
           "name": "constant.numeric.size.clatex"
         }
       }
+    },
+    "python-block": {
+      "begin": "^\\s*(@python)\\s*$",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.python-block.clatex"
+        }
+      },
+      "end": "^\\s*(@end)\\s*$",
+      "endCaptures": {
+        "1": {
+          "name": "keyword.control.python-block.clatex"
+        }
+      },
+      "contentName": "source.python.embedded.clatex",
+      "patterns": [
+        {
+          "include": "source.python"
+        }
+      ]
+    },
+    "for": {
+      "match": "^\\s*(@for)\\s+(.+?)\\s+(in)\\s+(.*)$",
+      "captures": {
+        "1": {
+          "name": "keyword.control.loop.clatex"
+        },
+        "2": {
+          "name": "variable.other.loop.clatex"
+        },
+        "3": {
+          "name": "keyword.control.loop.clatex"
+        },
+        "4": {
+          "patterns": [
+            {
+              "include": "#placeholder"
+            },
+            {
+              "match": "\\S+",
+              "name": "string.unquoted.loop-values.clatex"
+            }
+          ]
+        }
+      }
+    },
+    "end": {
+      "match": "^\\s*(@end)\\s*$",
+      "captures": {
+        "1": {
+          "name": "keyword.control.loop.clatex"
+        }
+      }
+    },
+    "placeholder": {
+      "match": "\\{[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*|\\[[^\\]{}]*\\])*\\}",
+      "name": "variable.other.placeholder.clatex"
     }
   }
 }

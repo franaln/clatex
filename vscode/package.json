@@ -2,7 +2,7 @@
   "name": "clatex-sl",
   "displayName": "clatex slides (.sl)",
   "description": "Syntax highlighting, compile on save and PDF preview for clatex slides (.sl)",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "publisher": "falonso",
   "engines": {
     "vscode": "^1.60.0"
@@ -28,7 +28,10 @@
       {
         "language": "clatex-sl",
         "scopeName": "text.clatex.sl",
-        "path": "./syntaxes/sl.tmLanguage.json"
+        "path": "./syntaxes/sl.tmLanguage.json",
+        "embeddedLanguages": {
+          "source.python.embedded.clatex": "python"
+        }
       }
     ],
     "commands": [

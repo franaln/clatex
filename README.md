@@ -104,6 +104,40 @@ some command
 @backup                                     backup slides (numbering stops)
 ````
 
+#### Generated slides: `@for` and `@python`
+
+Before the conversion, loops and python blocks are expanded to plain `.sl` lines,
+so the generated slides use the same syntax (plots, tables, lists, ...).
+
+````
+@for var in Reta Rphi weta2                 one slide per value; {var} is replaced
+# Closure: {var}
+! plots/closure_{var}_*.pdf
+@end
+
+@for f in plots/sf_*.pdf                    loop over files (natural order; also images/, figures/)
+# {f.stem}                                  {f} path, {f.stem} {f.name} {f.dir} {f.ext}
+! {f}
+@end
+
+@for var, unit in Reta:- Rphi:%             several variables, values joined with ':'
+@for var in {variables}                     a python list (defined in a @python block)
+
+@python                                     python code: what it prints is inserted as .sl
+variables = ['Reta', 'Rphi']
+units = {'Reta': '-', 'Rphi': '%'}
+for eta in ['0.0-0.6', '0.6-1.37']:
+    print(f'# SF, |eta| in [{eta}]')
+    print(f'! plots/sf_*_eta{eta}.pdf cols=4')
+@end
+````
+
+- Loops can be nested. `{name}` is replaced only for loop variables and names defined
+  in `@python` blocks (also expressions like `{units[var]}`); other braces are left alone.
+- Python names are shared by all the blocks of the file.
+- Lines inside ```` ``` ```` code blocks are not expanded.
+- Errors (missing `@end`, python exceptions) are reported with the line of the `.sl` file.
+
 ### VS Code extension
 
 The `vscode/` directory (kept local, not in the repo) has a small extension for `.sl` files:
