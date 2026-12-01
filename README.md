@@ -68,9 +68,13 @@ meeting: Photon ID meeting
 
 ! plot1.pdf plot2.pdf                       row of plots (fit automatically)
 ! plots/sf_vs_pt__c_etabin*.pdf cols=3      globs, sorted naturally (6 plots -> 2x3)
-! plot w=0.5 h=0.4                          width (frac. of \textwidth), max height (frac. of \textheight)
+! plot w=0.5                                only width (frac. of \textwidth), height follows the aspect ratio
+! plot h=0.4                                only height (frac. of \textheight)
+! plot w=0.5 h=0.4                          fit inside both (keeps the aspect ratio)
 
-| Systematic | MM | EE | scale=0.6           markdown table, options after the last '|'
+| Systematic | MM | EE | w=0.8               markdown table, options after the last '|':
+                                            w=0.8 / h=0.5 resize to a fraction of the text width/height
+                                            (like \resizebox; also w=10cm), scale=0.6 fixed scale
                                             (spec=lp{6cm} sets the column spec, for long text)
 |---|:-:|--:|
 | Closure | x | x |
@@ -80,6 +84,10 @@ meeting: Photon ID meeting
 ::: 0.4
 ! plot.pdf
 :::                                         end of columns
+
+~                                           vertical space between anything (0.3cm per '~': ~~ = 0.6cm)
+~ 1cm                                       explicit size (~ 0.5 = 0.5cm, ~ -0.2 to tighten)
+~ fill                                      push what follows to the bottom (\vfill)
 
 $$ \epsilon = N_{pass}/N_{total} $$
 \begin{tikzpicture} ... \end{tikzpicture}   environments are passed raw (also tabular, etc.)

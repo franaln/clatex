@@ -13,7 +13,7 @@ import zipfile
 here = os.path.dirname(os.path.abspath(__file__))
 pkg = json.load(open(os.path.join(here, 'package.json')))
 
-files = ['package.json', 'language-configuration.json', 'syntaxes/sl.tmLanguage.json']
+files = ['package.json', 'extension.js', 'language-configuration.json', 'syntaxes/sl.tmLanguage.json']
 
 manifest = f"""<?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
@@ -38,6 +38,7 @@ manifest = f"""<?xml version="1.0" encoding="utf-8"?>
 
 content_types = """<?xml version="1.0" encoding="utf-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension=".js" ContentType="application/javascript" />
   <Default Extension=".json" ContentType="application/json" />
   <Default Extension=".vsixmanifest" ContentType="text/xml" />
 </Types>
@@ -48,7 +49,8 @@ with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     z.writestr('extension.vsixmanifest', manifest)
     z.writestr('[Content_Types].xml', content_types)
     for f in files:
-        json.load(open(os.path.join(here, f)))  # check valid json
+        if f.endswith('.json'):
+            json.load(open(os.path.join(here, f)))  # check valid json
         z.write(os.path.join(here, f), 'extension/' + f)
 
 print('Created', out)

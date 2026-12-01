@@ -142,6 +142,8 @@ meeting: MEETING
 - First item with math $\pt > 25$ GeV
   - Sub item
 - Second item
+~
+Text after a small vertical space ('~', '~~', '~ 1cm', '~ fill')
 
 # Plots
 
@@ -848,14 +850,16 @@ def create_python_text(input_py, tmp_py, output_tex):
 #   title: ...            header (before the first frame): title, author,
 #   author: ...           institute, meeting, date, logos. Header lines starting
 #   meeting: ...          with '\' go to the preamble (\usepackage, \newcommand)
+#   date: ...
 #
 #   # Frame title         new frame ('#' alone: frame without title)
 #   #! Big text           section frame
 #   @backup               start backup slides
 #   - item / 1. item      lists, nested by indentation
 #   ! a.pdf b.pdf         row of plots (globs allowed; w=0.3 h=0.4 cols=3)
-#   | a | b |             markdown table (scale=0.6 spec=lp{5cm} after the last '|' of the header)
+#   | a | b |             markdown table (w=0.8 h=0.5 scale=0.6 spec=lp{5cm} after the last '|' of the header)
 #   ::: 0.6               columns (':::' alone closes them)
+#   ~  ~~  ~ 1cm  ~ fill  vertical space (0.3cm per '~', explicit size, or \vfill)
 #   ```                   verbatim code block
 #   $$ ... $$, \begin{..} raw LaTeX
 #   % comment             full-line comment
@@ -1049,7 +1053,7 @@ def sl_figure_rows(nimages, opts):
 def sl_render_figures(figs, total_rows, only_figures, n_other=0):
     """ figs: list of (files, opts) consecutive '!' lines """
     # available height decreases with the number of other lines in the frame
-    budget = 0.76 if only_figures else max(0.4, 0.72 - 0.06 * n_other)
+    budget = 0.80 if only_figures else max(0.4, 0.76 - 0.06 * n_other)
     out = [r'{\centering']
     for files, opts in figs:
         if not files:
@@ -1057,9 +1061,18 @@ def sl_render_figures(figs, total_rows, only_figures, n_other=0):
         cols = sl_figure_rows(len(files), opts)
         w = float(opts.get('w', 0.96 / cols - 0.01))
         h = float(opts.get('h', budget / max(total_rows, 1)))
+        # only w= -> just the width; only h= -> just the height; else fit in both
+        size = []
+        if 'w' in opts or 'h' not in opts:
+            size.append(r'width=%.3f\textwidth' % w)
+        if 'h' in opts or 'w' not in opts:
+            size.append(r'height=%.3f\textheight' % h)
+        if len(size) == 2:
+            size.append('keepaspectratio')
+        size = ','.join(size)
         for r in range(0, len(files), cols):
             row = files[r:r+cols]
-            imgs = [ r'\includegraphics[width=%.3f\textwidth,height=%.3f\textheight,keepaspectratio]{%s}' % (w, h, f) for f in row ]
+            imgs = [ r'\includegraphics[%s]{%s}' % (size, f) for f in row ]
             out.append('  ' + '\\hspace{0.01\\textwidth}%\n  '.join(imgs) + '\\par')
     out.append('}')
     return '\n'.join(out)
@@ -1145,7 +1158,15 @@ def sl_render_table(lines):
     tab += [r'    \sltablebottom', r'\end{tabular}']
     tab = '\n'.join(tab)
 
-    if 'scale' in opts:
+    def size(v, ref):
+        # 0.8 -> 0.8\textwidth ; explicit lengths (10cm) are used as they are
+        return v + ref if re.match(r'^[0-9.]+$', v) else v
+
+    if 'w' in opts:     # like \resizebox{0.8\textwidth}{!}{...}
+        tab = r'\resizebox{%s}{!}{%%' % size(opts['w'], r'\textwidth') + '\n' + tab + '\n}'
+    elif 'h' in opts:   # like \resizebox{!}{0.5\textheight}{...}
+        tab = r'\resizebox{!}{%s}{%%' % size(opts['h'], r'\textheight') + '\n' + tab + '\n}'
+    elif 'scale' in opts:
         tab = r'\scalebox{%s}{%%' % opts['scale'] + '\n' + tab + '\n}'
     return r'{\centering' + '\n' + tab + r'\par}'
 
@@ -1162,6 +1183,10 @@ def sl_render_list(lines):
 
     for line in lines:
         if not line.strip():
+            continue
+        vs = sl_vspace(line)
+        if vs is not None:
+            out.append('  ' * len(stack) + vs)
             continue
         m = sl_re_bullet.match(line)
         if m:
@@ -1187,6 +1212,23 @@ def sl_is_list_line(line):
     return sl_re_bullet.match(line) is not None
 
 
+sl_re_vspace = re.compile(r'^(~+)(?:\s+(\S+))?$')
+
+def sl_vspace(st):
+    """ '~' -> 0.3cm, '~~' -> 0.6cm, '~ 1cm' / '~ -0.2' (cm) / '~ fill'. None if not a space line """
+    m = sl_re_vspace.match(st.strip())
+    if not m:
+        return None
+    arg = m.group(2)
+    if arg is None:
+        return r'\par\vspace{%.1fcm}' % (0.3 * len(m.group(1)))
+    if arg == 'fill':
+        return r'\par\vfill'
+    if re.match(r'^-?[0-9.]+$', arg):
+        arg += 'cm'
+    return r'\par\vspace{%s}' % arg
+
+
 def sl_render_blocks(lines, only_figures=None):
     """ Render the body of a frame (or of a column) """
 
@@ -1200,7 +1242,7 @@ def sl_render_blocks(lines, only_figures=None):
             files, opts = sl_parse_figure(st)
             cols = sl_figure_rows(len(files), opts)
             fig_rows += (len(files) + cols - 1) // cols
-        elif st and not st.startswith('%'):
+        elif st and not st.startswith('%') and sl_vspace(st) is None:
             has_other = True
             n_other += 1 if not st.startswith('|') else 0.7
     if only_figures is None:
@@ -1218,6 +1260,11 @@ def sl_render_blocks(lines, only_figures=None):
             i += 1
 
         elif st.startswith('%'):
+            i += 1
+
+        # vertical space
+        elif sl_vspace(st) is not None:
+            out.append(sl_vspace(st))
             i += 1
 
         # code block
@@ -1288,6 +1335,15 @@ def sl_render_blocks(lines, only_figures=None):
                 l = lines[i]
                 if sl_is_list_line(l):
                     block.append(l)
+                elif sl_vspace(l) is not None:
+                    # space between items: keep it inside the list only if the list goes on
+                    k = i + 1
+                    while k < n and not lines[k].strip():
+                        k += 1
+                    if k < n and sl_is_list_line(lines[k]):
+                        block.append(l)
+                    else:
+                        break
                 elif l.strip() and l[0] in ' \t' and not l.strip().startswith(('!', '|', '```', '%')):
                     block.append(l)  # continuation
                 elif not l.strip():
@@ -1295,7 +1351,7 @@ def sl_render_blocks(lines, only_figures=None):
                     k = i
                     while k < n and not lines[k].strip():
                         k += 1
-                    if k < n and (sl_is_list_line(lines[k]) or lines[k][0] in ' \t'):
+                    if k < n and (sl_is_list_line(lines[k]) or lines[k][0] in ' \t' or sl_vspace(lines[k]) is not None):
                         i = k
                         continue
                     break
@@ -1420,7 +1476,7 @@ def sl_to_tex(text):
     if 'title' in meta:
         tex.append(r'\title{%s}' % meta['title'])
     tex.append(r'\author{%s}' % meta['author'])
-    tex.append(r'\institute{%s}' % meta['institute'])
+    # tex.append(r'\institute{%s}' % meta['institute'])
     tex.append(r'\date[%s]{%s}' % (meta.get('meeting', ''), meta['date']))
     logos = meta['logos'].split()
     if logos and logos[0].lower() != 'none':
@@ -1494,7 +1550,13 @@ def crop_pdf(input_pdf, output_pdf):
 
 
 def move_file(old_path, new_path):
-    shutil.move(old_path, new_path)
+    # overwrite the existing file in place instead of replacing it: pdf viewers
+    # (e.g. VS Code) see a change and reload, instead of a delete that closes them
+    if os.path.isfile(new_path) and not os.path.islink(new_path):
+        shutil.copyfile(old_path, new_path)
+        os.remove(old_path)
+    else:
+        shutil.move(old_path, new_path)
 
 def clean(fname):
     if clatex_dir is None:
@@ -1933,9 +1995,9 @@ def main():
     # Compilation
     #
     if tmp_tex is not None:
-        _compile_tex(tmp_tex, main_pdf, input_type, args.force)
+        status = _compile_tex(tmp_tex, main_pdf, input_type, args.force)
     else:
-        _compile_tex(main_tex, main_pdf, input_type, args.force)
+        status = _compile_tex(main_tex, main_pdf, input_type, args.force)
 
     # Continuous compilation
     if args.watcher:
@@ -1957,8 +2019,10 @@ def main():
     if args.open_pdf:
         subprocess.call([PDF_VIEWER, main_pdf])
 
+    return status or 0
+
 
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

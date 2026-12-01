@@ -3,19 +3,48 @@
   "name": "clatex slides",
   "scopeName": "text.clatex.sl",
   "patterns": [
-    { "include": "#comment" },
-    { "include": "#header" },
-    { "include": "#section" },
-    { "include": "#frame" },
-    { "include": "#backup" },
-    { "include": "#code" },
-    { "include": "#display-math" },
-    { "include": "#raw-env" },
-    { "include": "#figure" },
-    { "include": "#columns" },
-    { "include": "#table" },
-    { "include": "#list" },
-    { "include": "#inline" }
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#header"
+    },
+    {
+      "include": "#section"
+    },
+    {
+      "include": "#frame"
+    },
+    {
+      "include": "#backup"
+    },
+    {
+      "include": "#code"
+    },
+    {
+      "include": "#display-math"
+    },
+    {
+      "include": "#raw-env"
+    },
+    {
+      "include": "#figure"
+    },
+    {
+      "include": "#columns"
+    },
+    {
+      "include": "#vspace"
+    },
+    {
+      "include": "#table"
+    },
+    {
+      "include": "#list"
+    },
+    {
+      "include": "#inline"
+    }
   ],
   "repository": {
     "comment": {
@@ -25,25 +54,43 @@
     "header": {
       "match": "^(title|author|institute|meeting|date|logos|fontsize|aspect)\\s*(:)(.*)$",
       "captures": {
-        "1": { "name": "keyword.other.header.clatex" },
-        "2": { "name": "punctuation.separator.key-value.clatex" },
-        "3": { "name": "string.unquoted.header.clatex" }
+        "1": {
+          "name": "keyword.other.header.clatex"
+        },
+        "2": {
+          "name": "punctuation.separator.key-value.clatex"
+        },
+        "3": {
+          "name": "string.unquoted.header.clatex"
+        }
       }
     },
     "section": {
       "match": "^(#!)\\s*(.*)$",
       "captures": {
-        "1": { "name": "punctuation.definition.heading.clatex" },
-        "2": { "name": "markup.heading.section.clatex entity.name.section.clatex" }
+        "1": {
+          "name": "punctuation.definition.heading.clatex"
+        },
+        "2": {
+          "name": "markup.heading.section.clatex entity.name.section.clatex"
+        }
       },
       "name": "markup.heading.clatex"
     },
     "frame": {
       "begin": "^(#)(?!!)\\s*",
-      "beginCaptures": { "1": { "name": "punctuation.definition.heading.clatex" } },
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.heading.clatex"
+        }
+      },
       "end": "$",
       "name": "markup.heading.1.clatex entity.name.section.clatex",
-      "patterns": [ { "include": "#inline" } ]
+      "patterns": [
+        {
+          "include": "#inline"
+        }
+      ]
     },
     "backup": {
       "match": "^\\s*@backup\\b.*$",
@@ -51,9 +98,17 @@
     },
     "code": {
       "begin": "^\\s*(```).*$",
-      "beginCaptures": { "1": { "name": "punctuation.definition.markdown" } },
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.markdown"
+        }
+      },
       "end": "^\\s*(```)\\s*$",
-      "endCaptures": { "1": { "name": "punctuation.definition.markdown" } },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.markdown"
+        }
+      },
       "name": "markup.fenced_code.block.clatex",
       "contentName": "markup.raw.block.clatex"
     },
@@ -62,57 +117,115 @@
         {
           "begin": "\\$\\$",
           "end": "\\$\\$",
-          "beginCaptures": { "0": { "name": "punctuation.definition.math.begin.clatex" } },
-          "endCaptures": { "0": { "name": "punctuation.definition.math.end.clatex" } },
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.math.begin.clatex"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.math.end.clatex"
+            }
+          },
           "name": "string.other.math.block.clatex",
-          "patterns": [ { "include": "#math-content" } ]
+          "patterns": [
+            {
+              "include": "#math-content"
+            }
+          ]
         },
         {
           "begin": "\\\\\\[",
           "end": "\\\\\\]",
-          "beginCaptures": { "0": { "name": "punctuation.definition.math.begin.clatex" } },
-          "endCaptures": { "0": { "name": "punctuation.definition.math.end.clatex" } },
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.math.begin.clatex"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.math.end.clatex"
+            }
+          },
           "name": "string.other.math.block.clatex",
-          "patterns": [ { "include": "#math-content" } ]
+          "patterns": [
+            {
+              "include": "#math-content"
+            }
+          ]
         }
       ]
     },
     "raw-env": {
       "begin": "^\\s*(\\\\begin)(\\{)([A-Za-z*]+)(\\})",
       "beginCaptures": {
-        "1": { "name": "support.function.be.latex" },
-        "3": { "name": "variable.parameter.function.latex" }
+        "1": {
+          "name": "support.function.be.latex"
+        },
+        "3": {
+          "name": "variable.parameter.function.latex"
+        }
       },
       "end": "(\\\\end)(\\{)(\\3)(\\})",
       "endCaptures": {
-        "1": { "name": "support.function.be.latex" },
-        "3": { "name": "variable.parameter.function.latex" }
+        "1": {
+          "name": "support.function.be.latex"
+        },
+        "3": {
+          "name": "variable.parameter.function.latex"
+        }
       },
       "name": "meta.environment.raw.clatex",
       "patterns": [
-        { "include": "#comment-inline" },
-        { "include": "#raw-env" },
-        { "include": "#inline-math" },
-        { "include": "#command" },
-        { "match": "&|\\\\\\\\", "name": "keyword.operator.alignment.latex" }
+        {
+          "include": "#comment-inline"
+        },
+        {
+          "include": "#raw-env"
+        },
+        {
+          "include": "#inline-math"
+        },
+        {
+          "include": "#command"
+        },
+        {
+          "match": "&|\\\\\\\\",
+          "name": "keyword.operator.alignment.latex"
+        }
       ]
     },
     "figure": {
       "begin": "^\\s*(!)(?=\\s)",
-      "beginCaptures": { "1": { "name": "keyword.operator.figure.clatex" } },
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.operator.figure.clatex"
+        }
+      },
       "end": "$",
       "name": "meta.figure.clatex",
       "patterns": [
-        { "include": "#option" },
-        { "match": "\\S+", "name": "string.unquoted.filename.clatex" }
+        {
+          "include": "#option"
+        },
+        {
+          "match": "\\S+",
+          "name": "string.unquoted.filename.clatex"
+        }
       ]
     },
     "columns": {
       "match": "^\\s*(:::)\\s*([0-9.]*)(.*)$",
       "captures": {
-        "1": { "name": "keyword.control.columns.clatex" },
-        "2": { "name": "constant.numeric.width.clatex" },
-        "3": { "name": "invalid.illegal.clatex" }
+        "1": {
+          "name": "keyword.control.columns.clatex"
+        },
+        "2": {
+          "name": "constant.numeric.width.clatex"
+        },
+        "3": {
+          "name": "invalid.illegal.clatex"
+        }
       }
     },
     "table": {
@@ -120,79 +233,170 @@
       "end": "$",
       "name": "meta.table.clatex",
       "patterns": [
-        { "match": "(?<=\\|)\\s*:?-+:?\\s*(?=\\|)", "name": "punctuation.separator.table.clatex comment.line.clatex" },
-        { "match": "(?<!\\\\)\\|", "name": "punctuation.separator.table.clatex keyword.operator.table.clatex" },
-        { "include": "#option" },
-        { "include": "#inline" }
+        {
+          "match": "(?<=\\|)\\s*:?-+:?\\s*(?=\\|)",
+          "name": "punctuation.separator.table.clatex comment.line.clatex"
+        },
+        {
+          "match": "(?<!\\\\)\\|",
+          "name": "punctuation.separator.table.clatex keyword.operator.table.clatex"
+        },
+        {
+          "include": "#option"
+        },
+        {
+          "include": "#inline"
+        }
       ]
     },
     "list": {
       "begin": "^\\s*([-*+]|\\d+[.)])(?=\\s)",
-      "beginCaptures": { "1": { "name": "punctuation.definition.list.begin.markdown keyword.operator.list.clatex" } },
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.list.begin.markdown keyword.operator.list.clatex"
+        }
+      },
       "end": "$",
       "name": "markup.list.clatex",
-      "patterns": [ { "include": "#inline" } ]
+      "patterns": [
+        {
+          "include": "#inline"
+        }
+      ]
     },
     "option": {
       "match": "\\b(w|h|cols|scale|spec)(=)(\\S+)",
       "captures": {
-        "1": { "name": "variable.parameter.option.clatex" },
-        "2": { "name": "keyword.operator.assignment.clatex" },
-        "3": { "name": "constant.numeric.option.clatex" }
+        "1": {
+          "name": "variable.parameter.option.clatex"
+        },
+        "2": {
+          "name": "keyword.operator.assignment.clatex"
+        },
+        "3": {
+          "name": "constant.numeric.option.clatex"
+        }
       }
     },
     "inline": {
       "patterns": [
-        { "include": "#inline-math" },
-        { "include": "#inline-code" },
-        { "include": "#bold" },
-        { "include": "#highlight" },
-        { "include": "#link" },
-        { "include": "#url" },
-        { "include": "#arrow" },
-        { "include": "#command" }
+        {
+          "include": "#inline-math"
+        },
+        {
+          "include": "#inline-code"
+        },
+        {
+          "include": "#bold"
+        },
+        {
+          "include": "#highlight"
+        },
+        {
+          "include": "#link"
+        },
+        {
+          "include": "#url"
+        },
+        {
+          "include": "#arrow"
+        },
+        {
+          "include": "#command"
+        }
       ]
     },
     "inline-math": {
       "begin": "\\$",
       "end": "\\$",
-      "beginCaptures": { "0": { "name": "punctuation.definition.math.begin.clatex" } },
-      "endCaptures": { "0": { "name": "punctuation.definition.math.end.clatex" } },
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.math.begin.clatex"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.math.end.clatex"
+        }
+      },
       "name": "string.other.math.inline.clatex",
-      "patterns": [ { "include": "#math-content" } ]
+      "patterns": [
+        {
+          "include": "#math-content"
+        }
+      ]
     },
     "math-content": {
       "patterns": [
-        { "match": "\\\\[A-Za-z]+", "name": "constant.character.math.clatex support.function.math.clatex" },
-        { "match": "\\\\.", "name": "constant.character.escape.clatex" },
-        { "match": "[_^]", "name": "keyword.operator.math.clatex" }
+        {
+          "match": "\\\\[A-Za-z]+",
+          "name": "constant.character.math.clatex support.function.math.clatex"
+        },
+        {
+          "match": "\\\\.",
+          "name": "constant.character.escape.clatex"
+        },
+        {
+          "match": "[_^]",
+          "name": "keyword.operator.math.clatex"
+        }
       ]
     },
     "inline-code": {
       "match": "(`)([^`]*)(`)",
       "captures": {
-        "1": { "name": "punctuation.definition.raw.markdown" },
-        "2": { "name": "markup.inline.raw.string.clatex" },
-        "3": { "name": "punctuation.definition.raw.markdown" }
+        "1": {
+          "name": "punctuation.definition.raw.markdown"
+        },
+        "2": {
+          "name": "markup.inline.raw.string.clatex"
+        },
+        "3": {
+          "name": "punctuation.definition.raw.markdown"
+        }
       }
     },
     "bold": {
       "begin": "\\*\\*(?=\\S)",
       "end": "\\*\\*|$",
       "name": "markup.bold.clatex",
-      "patterns": [ { "include": "#inline-math" }, { "include": "#inline-code" }, { "include": "#command" } ]
+      "patterns": [
+        {
+          "include": "#inline-math"
+        },
+        {
+          "include": "#inline-code"
+        },
+        {
+          "include": "#command"
+        }
+      ]
     },
     "highlight": {
       "begin": "==(?=\\S)",
       "end": "==|$",
       "name": "markup.inserted.highlight.clatex markup.bold.clatex",
-      "patterns": [ { "include": "#inline-math" }, { "include": "#inline-code" }, { "include": "#command" } ]
+      "patterns": [
+        {
+          "include": "#inline-math"
+        },
+        {
+          "include": "#inline-code"
+        },
+        {
+          "include": "#command"
+        }
+      ]
     },
     "link": {
       "match": "(\\[)([^\\]]*)(\\])(\\()([^)\\s]+)(\\))",
       "captures": {
-        "2": { "name": "string.other.link.title.markdown" },
-        "5": { "name": "markup.underline.link.clatex" }
+        "2": {
+          "name": "string.other.link.title.markdown"
+        },
+        "5": {
+          "name": "markup.underline.link.clatex"
+        }
       }
     },
     "url": {
@@ -205,13 +409,30 @@
     },
     "command": {
       "patterns": [
-        { "match": "\\\\[A-Za-z@]+\\*?", "name": "support.function.general.latex" },
-        { "match": "\\\\[^A-Za-z]", "name": "constant.character.escape.latex" }
+        {
+          "match": "\\\\[A-Za-z@]+\\*?",
+          "name": "support.function.general.latex"
+        },
+        {
+          "match": "\\\\[^A-Za-z]",
+          "name": "constant.character.escape.latex"
+        }
       ]
     },
     "comment-inline": {
       "match": "(?<!\\\\)%.*$",
       "name": "comment.line.percentage.clatex"
+    },
+    "vspace": {
+      "match": "^\\s*(~+)(?:\\s+(\\S+))?\\s*$",
+      "captures": {
+        "1": {
+          "name": "keyword.control.vspace.clatex"
+        },
+        "2": {
+          "name": "constant.numeric.size.clatex"
+        }
+      }
     }
   }
 }

@@ -53,6 +53,23 @@
   ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
 % old talks use \bm (bm package doesn't work with unicode-math)
 \providecommand{\bm}[1]{\symbf{#1}}
+
+% symbols missing in Noto Sans (they would show up as empty boxes in text)
+\usepackage{pifont}
+\usepackage{newunicodechar}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{←}{\ensuremath{\leftarrow}}
+\newunicodechar{↔}{\ensuremath{\leftrightarrow}}
+\newunicodechar{⇒}{\ensuremath{\Rightarrow}}
+\newunicodechar{⇐}{\ensuremath{\Leftarrow}}
+\newunicodechar{⇔}{\ensuremath{\Leftrightarrow}}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∼}{\ensuremath{\sim}}
+\newunicodechar{✓}{\ding{51}}
+\newunicodechar{✗}{\ding{55}}
 %% \setmainfont{Avenir Next LT Pro}
 
 %% \setmainfont{TeX Gyre Heros}
@@ -299,10 +316,10 @@
     \node[text centered, anchor=south west, color=mini-black, font=\usebeamerfont{author},text width=\slidewidth] at (0.0cm,4.0cm) {\insertauthor};
     %\node[anchor=south west, color=mini-black, font=\usebeamerfont{author},text width=\slidewidth] at (0.5cm,4.0cm) {\insertauthor};
     \fi
-    \ifx\insertinstitute\@empty\else
-    \node[text centered, anchor=south west, color=mini-black, font=\usebeamerfont{institute}, text width=\slidewidth] at (0.0cm,3.5cm) {\insertinstitute};
-    %\node[anchor=south west, color=mini-black, font=\usebeamerfont{institute}, text width=\slidewidth] at (0.5cm,3.5cm) {\insertinstitute};
-    \fi
+    % \ifx\insertinstitute\@empty\else
+    % \node[text centered, anchor=south west, color=mini-black, font=\usebeamerfont{institute}, text width=\slidewidth] at (0.0cm,3.5cm) {\insertinstitute};
+    % %\node[anchor=south west, color=mini-black, font=\usebeamerfont{institute}, text width=\slidewidth] at (0.5cm,3.5cm) {\insertinstitute};
+    % \fi
     \ifx\insertshortdate\@empty\else
     \node[anchor=south west,align=left,color=mini-black] at (0.5cm,1.0cm) {\insertshortdate};
     \fi
@@ -448,7 +465,7 @@
 \RequirePackage{tcolorbox}
 
 % colours (css: --lavender, --ink, table lines, code)
-\definecolor{mini-lavender}{HTML}{D8E2FF}
+\definecolor{mini-lavender}{HTML}{E4E1ED}
 \definecolor{mini-ink}{HTML}{111111}
 \definecolor{mini-rowline}{HTML}{E0DCED}
 \definecolor{mini-codebg}{HTML}{F0EEF8}
@@ -458,7 +475,7 @@
 % geometry (1280x720 px -> 16x9 cm: 1 px = 0.0125 cm)
 \newlength\mini@padx   \setlength\mini@padx{0.31cm}    % 25 px
 \newlength\mini@padxl  \setlength\mini@padxl{0.62cm}   % 50 px
-\newlength\mini@bandh  \setlength\mini@bandh{1.31cm}   % 105 px
+\newlength\mini@bandpad \setlength\mini@bandpad{0.03cm}  % extra band padding (beyond the descenders)
 \newlength\mini@gap    \setlength\mini@gap{0.15cm}     % (+ beamer top skip ~ 32 px)
 
 \setbeamersize{text margin left=\mini@padx}
@@ -481,34 +498,69 @@
 \setbeamercolor{enumerate item}{fg=mini-ink}
 \setbeamercolor{itemize item}{fg=mini-ink}
 \setbeamercolor{itemize subitem}{fg=mini-ink}
+\setbeamercolor{itemize subsubitem}{fg=mini-ink}
 
-% lists: "•", "◦", "–"; bold numbers
+% lists: "•", "◦", "▪"; bold numbers
 \setlength\labelsep{0.45em}
 \setbeamertemplate{itemize item}{\textbullet}
 \setbeamertemplate{itemize subitem}{\raisebox{0.1ex}{$\circ$}}
-\setbeamertemplate{itemize subsubitem}{\textendash}
+\setbeamertemplate{itemize subsubitem}{\raisebox{0.2ex}{\rule{0.3em}{0.3em}}}
 \setbeamertemplate{enumerate item}{\textbf{\insertenumlabel.}}
 \setbeamertemplate{enumerate subitem}{\textbf{\insertsubenumlabel.}}
+\setbeamertemplate{enumerate subsubitem}{\textbf{\insertsubsubenumlabel.}}
 
-% frame title inside the lavender band; long titles are made smaller
+% frame title inside the lavender band; the band is just taller than the
+% title (one or two lines); long titles are made smaller
 \newsavebox\mini@titlebox
 \newlength\mini@titlew
+\newlength\mini@bandh
+\newlength\mini@capht
+\newlength\mini@desc
+\newlength\mini@bskip
+\newlength\mini@pady
+\newlength\mini@titletop
+\newlength\mini@baseh
+\newcommand\mini@measure{% ascender, descender and line skip of the current font
+  \global\mini@capht=\fontcharht\font`d % ascender (slightly above the capitals)
+  \global\mini@desc=\fontchardp\font`g
+  \global\mini@bskip=\baselineskip}
 \setbeamertemplate{frametitle}{%
   \nointerlineskip%
   \setlength\mini@titlew{\dimexpr\paperwidth-2\mini@padx\relax}%
+  % fixed band height: one line of the 22pt title, with the descender depth
+  % (+ \mini@bandpad) as padding above the ascenders and below the baseline
+  \begingroup\mini@xbold\fontsize{22}{26}\selectfont\mini@measure\endgroup
+  \setlength\mini@bandh{\dimexpr\mini@capht+2\mini@desc+2\mini@bandpad\relax}%
+  % title size: 22pt; 15pt if it doesn't fit in one line; two lines at 12pt
   \sbox\mini@titlebox{\mini@xbold\fontsize{22}{26}\selectfont\insertframetitle}%
   \ifdim\wd\mini@titlebox>\mini@titlew
-    \def\mini@titlefont{\mini@xbold\fontsize{15}{17}\selectfont}%
+    \sbox\mini@titlebox{\mini@xbold\fontsize{15}{17}\selectfont\insertframetitle}%
+    \ifdim\wd\mini@titlebox>\mini@titlew
+      \def\mini@titlefont{\mini@xbold\fontsize{12}{13}\selectfont}%
+    \else
+      \def\mini@titlefont{\mini@xbold\fontsize{15}{17}\selectfont}%
+    \fi
   \else
     \def\mini@titlefont{\mini@xbold\fontsize{22}{26}\selectfont}%
   \fi
-  % zero-width box shifted to the paper edge: full-width band, no overfull box
+  \begingroup\mini@titlefont\mini@measure\endgroup
+  \sbox\mini@titlebox{\parbox[b]{\mini@titlew}{\raggedright\color{mini-ink}\mini@titlefont\insertframetitle}}%
+  % vertical centring on the letters: ascenders of the first line to the
+  % baseline of the last one, centred in the band (g/p/y hang below)
+  \setlength\mini@titletop{\dimexpr\mini@capht
+    + \mini@bskip*\numexpr(\ht\mini@titlebox-\mini@capht)/\mini@bskip\relax\relax}%
+  \ifdim\mini@titletop>\dimexpr\mini@capht+1pt\relax
+    % two lines: centre the whole block, descenders of the last line included
+    \setlength\mini@pady{\dimexpr(\mini@bandh-\mini@titletop+\mini@desc)/2\relax}%
+  \else
+    \setlength\mini@pady{\dimexpr(\mini@bandh-\mini@titletop)/2\relax}%
+  \fi
+  % box shifted to the paper edge: full-width band, no overfull box
   \makebox[\linewidth][l]{\hspace*{-\beamer@leftmargin}%
   \begin{tikzpicture}
     \useasboundingbox (0,0) rectangle (\paperwidth,\mini@bandh);
     \fill[mini-lavender] (0,0) rectangle (\paperwidth,\mini@bandh);
-    \node[anchor=west, inner sep=0, text width=\mini@titlew, align=left,
-          text=mini-ink, font=\mini@titlefont] at (\mini@padx,0.5\mini@bandh) {\insertframetitle};
+    \node[anchor=base west, inner sep=0] at (\mini@padx,\mini@pady) {\usebox\mini@titlebox};
   \end{tikzpicture}}%
   \par\vspace*{\mini@gap}%
 }
@@ -540,9 +592,9 @@
       % author / institute / date / meeting: bottom left
       \node[anchor=south west, inner sep=0, align=left, text=mini-ink]
         at (\mini@padxl, 0.7cm) {%
-          {\fontsize{11}{14}\selectfont\insertauthor}\\[0.1cm]
-          {\fontsize{8}{11}\selectfont\insertinstitute}\\[0.9cm]
-          {\fontsize{8}{11}\selectfont\itshape\insertdate}\\
+          {\fontsize{11}{14}\selectfont\insertauthor}\\[3cm]
+          % {\fontsize{8}{11}\selectfont\insertinstitute}\\[0.9cm]
+          {\fontsize{8}{11}\selectfont\itshape\insertdate}\\[0.5cm]
           {\fontsize{8}{11}\selectfont\itshape\insertshortdate{}}};
       % logos: bottom right
       \node[anchor=south east, inner sep=0] at (\paperwidth-0.75cm, 0.6cm) {\inserttitlegraphic};
@@ -580,10 +632,8 @@
 \newcommand{\slrowrule}{\arrayrulecolor{mini-rowline}\specialrule{0.5pt}{0pt}{0pt}}
 \newcommand{\sltablebottom}{}
 
-% inline code (css: light background, rounded)
-\newtcbox{\code}{on line, colback=mini-codebg, colframe=mini-codebg, boxrule=0pt,
-  arc=1pt, boxsep=0.5pt, left=1.5pt, right=1.5pt, top=0.5pt, bottom=0.5pt,
-  fontupper=\ttfamily\small}
+% inline code: monospace only, no background
+\newcommand{\code}[1]{{\ttfamily\small #1}}
 
 % code blocks (css: dark rounded box)
 \newtcolorbox{slcode}{colback=mini-codedark, colframe=mini-codedark, coltext=mini-codefg,

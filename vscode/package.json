@@ -1,17 +1,26 @@
 {
   "name": "clatex-sl",
   "displayName": "clatex slides (.sl)",
-  "description": "Syntax highlighting for clatex simplified slides (.sl)",
-  "version": "0.1.0",
+  "description": "Syntax highlighting, compile on save and PDF preview for clatex slides (.sl)",
+  "version": "0.2.2",
   "publisher": "falonso",
-  "engines": { "vscode": "^1.60.0" },
-  "categories": ["Programming Languages"],
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
   "contributes": {
     "languages": [
       {
         "id": "clatex-sl",
-        "aliases": ["clatex slides", "sl"],
-        "extensions": [".sl"],
+        "aliases": [
+          "clatex slides",
+          "sl"
+        ],
+        "extensions": [
+          ".sl"
+        ],
         "configuration": "./language-configuration.json"
       }
     ],
@@ -21,6 +30,81 @@
         "scopeName": "text.clatex.sl",
         "path": "./syntaxes/sl.tmLanguage.json"
       }
-    ]
-  }
+    ],
+    "commands": [
+      {
+        "command": "clatex.compile",
+        "title": "clatex: Compile slides",
+        "icon": "$(play)"
+      },
+      {
+        "command": "clatex.preview",
+        "title": "clatex: Open PDF preview to the side",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "clatex.showOutput",
+        "title": "clatex: Show output"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "clatex.preview",
+          "when": "editorLangId == clatex-sl",
+          "group": "navigation"
+        },
+        {
+          "command": "clatex.compile",
+          "when": "editorLangId == clatex-sl",
+          "group": "navigation"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "clatex.compile",
+        "key": "ctrl+alt+b",
+        "when": "editorLangId == clatex-sl"
+      },
+      {
+        "command": "clatex.preview",
+        "key": "ctrl+alt+v",
+        "when": "editorLangId == clatex-sl"
+      }
+    ],
+    "configuration": {
+      "title": "clatex",
+      "properties": {
+        "clatex.path": {
+          "type": "string",
+          "default": "clatex",
+          "description": "clatex executable (full path if it is not in the PATH seen by VS Code)."
+        },
+        "clatex.args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Extra arguments passed to clatex (e.g. [\"--fast\"])."
+        },
+        "clatex.compileOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Compile .sl files with clatex when they are saved."
+        },
+        "clatex.openPreview": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open the PDF beside the editor after a successful compilation."
+        }
+      }
+    }
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:clatex-sl"
+  ],
+  "extensionDependencies": []
 }
