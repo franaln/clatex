@@ -51,7 +51,7 @@ clatex -w talk.sl      # recompile on every save
 clatex talk.sl --onlytex -t talk.tex -k   # get the generated .tex (to tune it by hand)
 ```
 
-```
+````
 title: Photon ID Combination\\update
 meeting: Photon ID meeting
 % defaults: author: Francisco Alonso, institute: UNLP/IFLP, date: \today
@@ -102,27 +102,29 @@ some command
 #                                           frame without title
 
 @backup                                     backup slides (numbering stops)
-```
+````
 
-### VS Code syntax highlighting
+### VS Code extension
 
-The `vscode/` directory has a small extension that colours `.sl` files
-(frames, lists, plots, tables, columns, math, LaTeX commands, code, ...):
+The `vscode/` directory (kept local, not in the repo) has a small extension for `.sl` files:
+syntax colours, compile with clatex on save (`clatex.compileOnSave`), and the PDF opened
+beside the editor (needs the `vscode-pdf` extension). Buttons in the editor title:
+compile (`Ctrl+Alt+B`, forced) and preview (`Ctrl+Alt+V`). Install or update it with:
 
 ```
 python3 vscode/build_vsix.py
 code --install-extension vscode/clatex-sl.vsix
 ```
 
-After editing the grammar (`vscode/syntaxes/sl.tmLanguage.json`), rebuild and
-reinstall, then run "Developer: Reload Window" in VS Code.
+After editing it, rebuild and reinstall, then run "Developer: Reload Window" in VS Code
+(if VS Code keeps the old version: Extensions → ⋯ → Install from VSIX...).
 
 ## Beamer theme (minitheme)
 
 The `mini` beamer theme (`minitheme/`: `beamerthememini.sty`, `physics.tex`, logos) lives in this repo.
 clatex adds `minitheme/` to `TEXINPUTS`, so edits to the theme are used directly.
 Style: lavender title band, like the Marp theme `iflp-hep.css` (title slide, `#!` dividers and
-Backup slide on full lavender, light table lines, code boxes). The previous look is
+Backup slide on full lavender, fixed-height title band, light table lines, dark code blocks). The previous look is
 available with `\usetheme[classic]{mini}`.
 
 Fonts: Noto Sans (text), Noto Sans Math (math, via `unicode-math`) and Noto Sans Mono (code).
