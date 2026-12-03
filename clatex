@@ -1517,6 +1517,39 @@ def sl_loop_items(names, spec, env, ns):
     return items
 
 
+# Source line of each frame header, kept through @for/@python expansion with a
+# marker appended to the line. Used to write the .slmap (pdf page -> .sl line)
+SL_LINE_MARK = '\x01L'
+sl_re_mark = re.compile(r'\s*\x01L(\d+)$')
+
+def sl_is_header(line):
+    st = line.strip()
+    return line.startswith('#') or st == '@backup'
+
+def sl_mark_line(line, n):
+    if sl_is_header(line) and SL_LINE_MARK not in line:
+        return '%s %s%d' % (line, SL_LINE_MARK, n)
+    return line
+
+def sl_mark_headers(lines):
+    out = []
+    in_code = False
+    for i, line in enumerate(lines):
+        if line.strip().startswith('```'):
+            in_code = not in_code
+            out.append(line)
+        else:
+            out.append(line if in_code else sl_mark_line(line, i + 1))
+    return out
+
+def sl_pop_mark(line):
+    """ (line without marker, source line or None) """
+    m = sl_re_mark.search(line)
+    if m:
+        return line[:m.start()], int(m.group(1))
+    return line, None
+
+
 def sl_expand(lines, env=None, ns=None, lineno=1):
     """ Expand @for/@python blocks. env: loop variables, ns: python namespace (shared) """
     import io, contextlib
@@ -1573,6 +1606,7 @@ def sl_expand(lines, env=None, ns=None, lineno=1):
             printed = buf.getvalue().split('\n')
             if printed and printed[-1] == '':
                 printed.pop()
+            printed = [ sl_mark_line(l, lineno + i) for l in printed ]
             out.extend(sl_expand(printed, env, ns, lineno + i))
             i = j + 1
 
@@ -1590,12 +1624,12 @@ def sl_to_tex(text):
 
     meta = {'author': 'Francisco Alonso', 'institute': 'UNLP/IFLP', 'date': r'\today', 'logos': SL_DEFAULT_LOGOS}
     preamble = []
-    frames = []   # (kind, title, lines)
+    frames = []   # (kind, title, lines, source line)
 
     in_header = True
     in_code = False
     for line in text.split('\n'):
-        line = line.rstrip()
+        line, srcline = sl_pop_mark(line.rstrip())
         st = line.strip()
 
         if st.startswith('```'):
@@ -1604,11 +1638,11 @@ def sl_to_tex(text):
         if not in_code and (line.startswith('#') or st == '@backup'):
             in_header = False
             if st == '@backup':
-                frames.append(('backup', '', []))
+                frames.append(('backup', '', [], srcline))
             elif line.startswith('#!'):
-                frames.append(('section', line[2:].strip(), []))
+                frames.append(('section', line[2:].strip(), [], srcline))
             else:
-                frames.append(('frame', line.lstrip('#').strip(), []))
+                frames.append(('frame', line.lstrip('#').strip(), [], srcline))
             continue
 
         if in_header:
@@ -1643,6 +1677,14 @@ def sl_to_tex(text):
     tex.append(r'\providecommand{\sltablebottom}{\bottomrule}')
     tex.append(r'\providecommand{\code}[1]{\texttt{#1}}')
     tex.append(r'\ifdefined\slcode\else\newenvironment{slcode}{}{}\fi')
+    # page -> .sl line map (\jobname.slmap), read by the VS Code extension
+    tex.append(r'\usepackage{atbegshi}')
+    tex.append(r'\makeatletter')
+    tex.append(r'\newwrite\sl@map \newcount\sl@page \gdef\sl@line{1}')
+    tex.append(r'\AtBeginDocument{\immediate\openout\sl@map=\jobname.slmap\relax}')
+    tex.append(r'\AtBeginShipout{\global\advance\sl@page 1 \immediate\write\sl@map{\the\sl@page\space\sl@line}}')
+    tex.append(r'\newcommand{\slline}[1]{\gdef\sl@line{#1}}')
+    tex.append(r'\makeatother')
     tex.extend(preamble)
     tex.append('')
     if 'title' in meta:
@@ -1665,7 +1707,10 @@ def sl_to_tex(text):
         tex.append('')
 
     has_backup = False
-    for kind, title, lines in frames:
+    for kind, title, lines, srcline in frames:
+
+        if srcline is not None:
+            tex.append(r'\slline{%d}' % srcline)
 
         if kind == 'backup':
             tex.append(r'\backupbegin')
@@ -1707,7 +1752,7 @@ def sl_to_tex(text):
 def create_slides_tex(input_sl, output_tex):
     text = open(input_sl, encoding='utf-8').read()
     try:
-        text = '\n'.join(sl_expand(text.split('\n')))
+        text = '\n'.join(sl_expand(sl_mark_headers(text.split('\n'))))
     except SlError as e:
         print_err('%s: %s' % (input_sl, e))
         raise SystemExit(1)
@@ -1993,6 +2038,12 @@ def _compile_tex(main_tex, main_pdf, input_type, force=False):
             crop_pdf(tmp_pdf_file, main_pdf)
         else:
             move_file(tmp_pdf_file, main_pdf)
+
+        if input_type == 'slides':
+            tmp_map = os.path.splitext(tmp_pdf_file)[0] + '.slmap'
+            if os.path.isfile(tmp_map):
+                pdf_dir, pdf_name = os.path.split(main_pdf)
+                shutil.copy(tmp_map, os.path.join(pdf_dir, '.%s.slmap' % os.path.splitext(pdf_name)[0]))
 
         pages, n_warning, n_error = compile_info
 

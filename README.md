@@ -141,9 +141,21 @@ for eta in ['0.0-0.6', '0.6-1.37']:
 ### VS Code extension
 
 The `vscode/` directory has a small extension for `.sl` files:
-syntax colours, compile with clatex on save (`clatex.compileOnSave`), and the PDF opened
-beside the editor (needs the `vscode-pdf` extension). Buttons in the editor title:
-compile (`Ctrl+Alt+B`, forced) and preview (`Ctrl+Alt+V`). Install or update it with:
+
+- syntax colours and compile with clatex on save (`clatex.compileOnSave`);
+- PDF preview beside the editor (pdf.js), reloaded after each compilation and
+  synchronized with the editor (`clatex.previewSync`): the cursor shows its slide,
+  scrolling the preview scrolls the editor, double click on a slide moves the cursor
+  to its `#` line. `+`/`-`/`0` or Ctrl+wheel zoom, ←/→ change slide. Set
+  `clatex.previewViewer` to `pdf.preview` to use the `vscode-pdf` extension instead (no sync);
+- figure paths in `!` and `@for ... in` lines: completions (folders, `images/`, `figures/`),
+  Ctrl+click to open, hover (png/jpg previews), warnings for missing files or globs without matches;
+- figure paths are updated when figures or `.sl` files are renamed/moved inside VS Code
+  (`clatex.updateFiguresOnFileMove`: `prompt`, `always`, `never`). Globs are not changed.
+
+For the sync clatex writes `.<name>.slmap` (pdf page → `.sl` line) next to the pdf.
+Buttons in the editor title: compile (`Ctrl+Alt+B`, forced) and preview (`Ctrl+Alt+V`).
+Install or update it with (the first build downloads pdf.js into `vscode/media/pdfjs`):
 
 ```
 python3 vscode/build_vsix.py

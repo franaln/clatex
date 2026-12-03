@@ -1,8 +1,8 @@
 {
   "name": "clatex-sl",
   "displayName": "clatex slides (.sl)",
-  "description": "Syntax highlighting, compile on save and PDF preview for clatex slides (.sl)",
-  "version": "0.3.0",
+  "description": "Syntax highlighting, compile on save, synchronized PDF preview and figure path completions for clatex slides (.sl)",
+  "version": "0.4.0",
   "publisher": "falonso",
   "engines": {
     "vscode": "^1.60.0"
@@ -101,6 +101,34 @@
           "type": "boolean",
           "default": true,
           "description": "Open the PDF beside the editor after a successful compilation."
+        },
+        "clatex.previewViewer": {
+          "type": "string",
+          "enum": [
+            "clatex",
+            "pdf.preview"
+          ],
+          "default": "clatex",
+          "enumDescriptions": [
+            "Built-in viewer (pdf.js), synchronized with the editor",
+            "External viewer (vscode-pdf extension or VS Code default), no sync"
+          ],
+          "description": "PDF viewer used for the preview."
+        },
+        "clatex.previewSync": {
+          "type": "boolean",
+          "default": true,
+          "description": "Synchronize the built-in preview with the editor: the cursor shows its slide, scrolling the preview scrolls the editor and double-clicking a slide moves the cursor to it."
+        },
+        "clatex.updateFiguresOnFileMove": {
+          "type": "string",
+          "enum": [
+            "prompt",
+            "always",
+            "never"
+          ],
+          "default": "prompt",
+          "description": "Update figure paths in .sl files when figures (or .sl files) are renamed or moved in VS Code."
         }
       }
     }

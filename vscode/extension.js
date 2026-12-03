@@ -3,6 +3,8 @@ const vscode = require('vscode');
 const cp = require('child_process');
 const path = require('path');
 const fs = require('fs');
+const figures = require('./figures');
+const preview = require('./preview');
 
 let output;
 let status;
@@ -57,11 +59,21 @@ function previewOpen(pdf) {
     return false;
 }
 
+function builtinViewer() {
+    return cfg().get('previewViewer', 'clatex') === 'clatex';
+}
+
 async function showPreview(file, force) {
     const pdf = pdfPath(file);
     if (!fs.existsSync(pdf)) {
         if (force) {
             vscode.window.showWarningMessage(`clatex: ${path.basename(pdf)} does not exist yet`);
+        }
+        return;
+    }
+    if (builtinViewer()) {
+        if (force || !preview.isOpen(file)) {
+            preview.show(file, force);
         }
         return;
     }
@@ -127,6 +139,7 @@ function compile(file, force) {
 
         if (code === 0) {
             setStatus('check', 'clatex', `${name} compiled in ${secs}s`);
+            preview.refresh(file);
             if (cfg().get('openPreview', true)) {
                 await showPreview(file, false);
             }
@@ -159,6 +172,9 @@ function activate(context) {
     status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 0);
     status.command = 'clatex.showOutput';
     setStatus('file-pdf', 'clatex', 'clatex: show output');
+
+    figures.activate(context);
+    preview.activate(context);
 
     context.subscriptions.push(
         output,
