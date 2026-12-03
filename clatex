@@ -5,6 +5,7 @@ import re
 import sys
 import time
 import glob
+import hashlib
 import shutil
 import string
 import argparse
@@ -547,6 +548,35 @@ def colorize_bibtex_output(logfile):
 def get_clatex_path(fname):
     return os.path.join(clatex_dir, fname) if clatex_dir is not None else fname
 
+# files written by latex and read again in the next pass
+AUX_EXTS = ('.aux', '.toc', '.nav', '.snm', '.out', '.lof', '.lot', '.bbl')
+MAX_PASSES = 5
+
+def aux_state(name):
+    state = {}
+    for ext in AUX_EXTS:
+        try:
+            with open(get_clatex_path(name + ext), 'rb') as f:
+                state[ext] = hashlib.md5(f.read()).hexdigest()
+        except OSError:
+            pass
+    return state
+
+def log_asks_rerun(logfile):
+    try:
+        text = open(logfile, errors='replace').read()
+    except OSError:
+        return False
+    return re.search(r'Rerun to get|Label\(s\) may have changed|Please rerun|has changed\.\s*Rerun', text) is not None
+
+def remove_aux(name):
+    """ After a failed compilation: a truncated .aux can break the next one """
+    for ext in AUX_EXTS:
+        try:
+            os.remove(get_clatex_path(name + ext))
+        except OSError:
+            pass
+
 def compile_tex(input_path, output_path):
 
     if clatex_dir is not None:
@@ -589,7 +619,11 @@ def compile_tex(input_path, output_path):
     os.environ['TEXINPUTS'] = ':'.join(texinputs) + ':'
 
 
+    # aux files are kept between compilations (.clatex): run latex again only
+    # while the files it reads back change, like latexmk
+    state = aux_state(name)
     st = subprocess.call(pdflatex_cmd, shell=True)
+    passes = 1
 
     logfile = get_clatex_path('%s.log' % name)
 
@@ -620,15 +654,27 @@ def compile_tex(input_path, output_path):
 
         colorize_bibtex_output(clatex_dir + '/' + name+'.blg')
 
-    if compile_ok and not args.fast:
+    while compile_ok and not args.fast and passes < MAX_PASSES:
+        new_state = aux_state(name)
+        if new_state == state and not log_asks_rerun(logfile):
+            break
+        state = new_state
         subprocess.call(pdflatex_cmd, shell=True)
-        subprocess.call(pdflatex_cmd, shell=True)
+        passes += 1
+        if os.path.isfile(logfile):
+            compile_ok, compile_info = colorize_latex_output(logfile, False)
+
+    if args.debug:
+        print_info('latex passes: %d' % passes)
 
     if os.path.isfile(logfile):
         compile_ok, compile_info = colorize_latex_output(logfile)
 
     if not os.path.isfile(tmp_pdf_file):
         compile_ok = False
+
+    if not compile_ok:
+        remove_aux(name)
 
     return compile_ok, compile_info, tmp_pdf_file
 
@@ -2075,7 +2121,8 @@ def main():
     parser.add_argument('-t', '--tex', help='Intermediate tex output name')
     parser.add_argument('--onlytex', action='store_true', help='Only create tex, don\'t compile')
     parser.add_argument('-z', '--tmp', action='store_true', help='Compile in /tmp.')
-    parser.add_argument('-k', '--keep-tmp-files', dest='keep_tmp_files', action='store_true', help='Keep tmp files')
+    parser.add_argument('-k', '--keep-tmp-files', dest='keep_tmp_files', action='store_true', help='Keep tmp files (default now, kept for compatibility)')
+    parser.add_argument('--rm-tmp', dest='rm_tmp', action='store_true', help='Remove the .clatex dir after compiling (next compilation is slower)')
     parser.add_argument('-e', '--engine',  default='xelatex', help='Latex engine: pdflatex, xelatex (default), lualatex')
     parser.add_argument('--tikz',  action='store_true', help='Compile tikz picture')
     parser.add_argument('--table', action='store_true', help='Compile table')
@@ -2239,8 +2286,9 @@ def main():
             print_err('Ignoring -w option as watchdog is not installed')
 
 
-    # Clean temporary files
-    if not args.keep_tmp_files and not args.tmp and not args.nodir:
+    # Clean temporary files. By default .clatex is kept: with the aux files of
+    # the previous compilation latex usually needs a single pass
+    if args.rm_tmp and not args.keep_tmp_files and not args.tmp and not args.nodir:
         clean(clatex_dir)
 
     # Open output pdf

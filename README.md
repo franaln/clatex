@@ -9,6 +9,10 @@ clatex
 - Simplified syntax for work slides (`.sl` files, see below)
 - Create and compile slides from python script (very useful for plots and use loops)
 - Watch for file changes and recompile
+- Incremental: the build dir `.clatex` is kept between compilations, and latex is run
+  again only while the aux files change (like latexmk). Usually a single pass, ~3x faster.
+  `-f` starts from a clean `.clatex`, `-c` removes it, `--rm-tmp` removes it after compiling,
+  `-a` forces a single pass.
 
 To do:
 - Improve documentation and examples
