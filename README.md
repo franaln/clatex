@@ -140,7 +140,7 @@ for eta in ['0.0-0.6', '0.6-1.37']:
 
 ### VS Code extension
 
-The `vscode/` directory (kept local, not in the repo) has a small extension for `.sl` files:
+The `vscode/` directory has a small extension for `.sl` files:
 syntax colours, compile with clatex on save (`clatex.compileOnSave`), and the PDF opened
 beside the editor (needs the `vscode-pdf` extension). Buttons in the editor title:
 compile (`Ctrl+Alt+B`, forced) and preview (`Ctrl+Alt+V`). Install or update it with:
