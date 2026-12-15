@@ -1,3 +1,12 @@
 vscode/*.vsix
 examples/*.pdf
 vscode/media/pdfjs/
+__pycache__/
+.clatex/
+.*.slmap
+# real plots of a talk, not part of the example (it uses examples/figures)
+examples/images/
+# python packaging (pipx/uv install, uv build)
+build/
+dist/
+*.egg-info/

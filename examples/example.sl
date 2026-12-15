@@ -1,57 +1,51 @@
-title: Photon ID Combination\\update
-meeting: Photon ID meeting
+title: Efficiency measurement
+meeting: Group meeting
+% font: helvetica      (default; 'noto' for Noto Sans)
+% colours: teal        one hue for the whole theme: blue teal forest warm plum lavender
+%                      slate red or 0-360, + 'strong' or 'dark'. Without it: lavender band
+% Plots in figures/ (made by figures/make_plots.py): '! mass.pdf' finds figures/mass.pdf
 
-# Photon ID Combination
+# Overview
 
-::: 0.65
-- Run-2 data, release 22
-- Package here with instructions: [PhotonEfficiencyCombination](https://gitlab.cern.ch/ATLAS-EGamma/Software/PhotonID/PhotonEfficiencyCombination)
+::: 0.6
+- Efficiency measured with two independent methods
+- Code and instructions: [example repository](https://example.org/efficiency)
 - Binning:
-  - Converted, unconverted
-  - $|\eta| = [0,0.6], [0.6,0.8], [0.8,1.37], [1.52,1.81], [1.81,2.01], [2.01,2.37]$
-  - $\pt = [7, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 80, 100, 125, 150, 175, 250, 350, 1500]$ GeV
+  - $|\eta| = [0, 0.8], [0.8, 1.6], [1.6, 2.4]$
+  - $\pt = [10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 150]$ GeV
 - Methods:
-  - Matrix method (50-1500 \gev)
-  - Electron extrapolation (25-250 \gev)
-  - Radiative Z (7-100 \gev)
-- Combination assuming no correlation between regions taking weighted average between measurements (BLUE)
-::: 0.35
-| Systematic | MM | EE | RZ | scale=0.6
-|---|---|---|---|
-| Closure | x | x | x |
-| (RZ) Bkg estimation | | | x |
-| (RZ) Bkg estimation diff | | | x |
-| (RZ) fit range | | | x |
-| (MM) MC stat | x | | |
-| (MM) Track iso | x | | |
-| (MM) FF variation | x | | |
+  - Method A: tag and probe (10-150 \gev)
+  - Method B: template fit (15-150 \gev)
+- Combination as a weighted average of both
+::: 0.4
+| Systematic | A | B | scale=0.7
+|---|---|---|
+| Closure | x | x |
+| Background shape | | x |
+| Fit range | | x |
+| MC statistics | x | x |
+| Tag selection | x | |
 :::
 
-! eff_measurement_range w=0.7 h=0.3
+# Signal peak
 
-# Comparison using or not the MM low \pt bins
+! mass.pdf
 
-! plots_22jan/fig_photonID_efficiency_SF_vs_pt__c_etabin0.pdf plots_22jan_mmpt50/fig_photonID_efficiency_SF_vs_pt__c_etabin0.pdf
+# Efficiency vs \pt
 
-- The following results/plots are using MM only from $\pt > 50$ GeV
-- Plots using the full MM results and detailed comparison in the backup slides
+! eff_bin1.pdf eff_bin2.pdf
 
-# Efficiencies and SFs. Converted
-! plots_22jan_mmpt50/fig_photonID_efficiency_SF_vs_pt__c_etabin*.pdf
+~~
 
-# Efficiencies and SFs. Unconverted
-! plots_22jan_mmpt50/fig_photonID_efficiency_SF_vs_pt__u_etabin*.pdf
+- Both methods agree within uncertainties above 20 GeV
+- Third $|\eta|$ bin and the scale factor map in the next slides
 
-# Scale Factors and uncertainties. Converted
-! plots_22jan_mmpt50/fig_photonID_SF_2D__c.pdf plots_22jan_mmpt50/fig_photonID_SF_unc_2D__c.pdf
+# Efficiency in all $|\eta|$ bins
+! eff_bin*.pdf
 
-# Comparison with R21. Converted
-! plots_22jan_mmpt50_cmp_r21/cmp_sf_vs_pt__c_etabin[1245].pdf
-! plots_22jan_mmpt50_cmp_r21/cmp_unc_vs_pt__c_etabin[1245].pdf
-
-# Test inline stuff
-- Tight_VarRad ID, 16% of objects, `Eadded_Lr2 != 0`, **bold** and ==highlight==
-- Arrow -> and implies =>, link https://indico.cern.ch/event/1677573/
+# Inline markup
+- `code`, **bold** and ==highlight==, $\epsilon \times A$, units like 25 \gev
+- Arrow -> and implies =>, link https://example.org
 1. Numbered
 2. Second
    - nested bullet
@@ -59,12 +53,80 @@ meeting: Photon ID meeting
 $$ \epsilon = \frac{N_{pass}}{N_{total}} $$
 
 ```
-egmce_ntuple -w grid -c config_ntuple.json
+python3 run.py --config config.json
 ```
+
+# Callouts
+
+> A plain remark: the numbers are preliminary.
+> Lines without a tone continue the same box.
+
+> note: **Note:** method B is used only above 15 \gev
+> good: **Fixed:** closure within 0.3% for $|\eta| < 1.6$
+> bad: **The catch:** the background shape dominates below 20 \gev
+
+# The measurement in ==four numbers==
+
+Inputs of the combination.
+
+stat: 2 | methods combined
+stat: 3 | $|\eta|$ bins
+stat: 10 | $\pt$ bins, 10 to 150 \gev
+stat: ==0.3%== | largest closure uncertainty | as of this update
+
+# How the combination is done
+
+One sentence on what goes in and what comes out.
+
+step: Measure | efficiencies with both methods
+step: Systematics | per method and bin
+step accent: Combine | weighted average per bin
+step: Publish | scale factors and uncertainties
+
+> note: Steps are joined by arrows; `step accent:` highlights one.
+
+# Timeline
+
+event: Spring | First samples | both methods set up
+event: Summer | First results | method A, full range
+event: Autumn | Method B added | above 15 \gev
+event now: Today | This update | combination
+event next: Next year | Release | recommendations
+
+~ fill
+- `event now:` is highlighted, `event next:` drawn hollow (planned)
+
+# Tables, plot grids and spacing
+
+::: 0.45
+| Region | $|\eta|$ | SF |
+|---|:-:|--:|
+| Central | 0.0-0.8 | 0.987 |
+| Central | 0.8-1.6 | 0.991 |
+| Forward | 1.6-2.4 | 1.004 |
+
+~
+Columns: `:-:` centred, `--:` right aligned; `|` inside `$...$` is not a column
+~~
+Text after 0.6cm of space
+::: 0.55
+! eff_bin*.pdf cols=2
+:::
+
+#
+Frame without title: `#` alone
+
+% Generated slides: @python defines names, @for repeats lines for each value
+@python
+regions = {'1': 'Central', '2': 'Intermediate', '3': 'Forward'}   # @for values are strings
+@end
+
+@for i in 1 2 3
+# Efficiency. {regions[i]} region
+! eff_bin{i}.pdf map.pdf
+@end
 
 @backup
 
-#! Results using the full pt range for MM
-
-# Efficiencies and SFs. Converted (full MM)
-! plots_22jan/fig_photonID_efficiency_SF_vs_pt__c_etabin*.pdf
+# Scale factor map
+! map.pdf w=0.6

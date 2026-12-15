@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clatex"
+version = "0.1.0"
+description = "Compile LaTeX, and .sl simplified slides to beamer"
+readme = "README.md"
+requires-python = ">=3.8"
+authors = [{ name = "Francisco Alonso" }]
+dependencies = []
+
+[project.optional-dependencies]
+# only for 'clatex -w' (recompile when files change)
+watch = ["watchdog"]
+
+[project.scripts]
+clatex = "clatex.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["clatex*"]
+
+[tool.setuptools.package-data]
+# the mini beamer theme: clatex adds it to TEXINPUTS
+clatex = ["minitheme/*.sty", "minitheme/*.tex", "minitheme/*.pdf", "minitheme/Makefile"]

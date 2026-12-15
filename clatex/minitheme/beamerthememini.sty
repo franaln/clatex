@@ -2,22 +2,22 @@
 % mini theme
 % ----------
 %
-% \usetheme{mini}            iflp-hep style (lavender title band, like themes/iflp-hep.css)
-% \usetheme[classic]{mini}   previous style (white title, blue bullets)
+% \usetheme{mini}             iflp-hep style (lavender title band, like themes/iflp-hep.css)
+% \usetheme[font=noto]{mini}   Noto Sans (default: font=helvetica, Helvetica Neue +
+%                              JetBrains Mono; Noto where Helvetica Neue is not installed)
 
-\newif\ifmini@classic
-\DeclareOptionBeamer{classic}{\mini@classictrue}
+\newif\ifmini@ttlfits
+\def\mini@font{helvetica}
+\DeclareOptionBeamer{font}{\def\mini@font{#1}}
 \ProcessOptionsBeamer
 
 % packages
 \usepackage[none]{hyphenat}
 \usepackage{etex}
 \usepackage[utf8]{inputenc}
-%%\usepackage[spanish]{babel} %% Uncomment for spanish slides
 \usepackage{amsmath,amsfonts,amssymb}
 \usepackage{fancyhdr}
 \usepackage{float}
-%%\usepackage{graphicx}
 \usepackage{microtype}
 \usepackage{hyperref} % links
 \usepackage{pstricks,pst-grad}
@@ -28,29 +28,57 @@
 \usetikzlibrary{calc,arrows,shapes,shadows,positioning}
 
 \renewcommand{\arraystretch}{1.5}
-\setbeamersize{text margin left=0.2cm}
-\setbeamersize{text margin right=0.2cm}
 
 
 % fonts
 \usepackage[no-math]{fontspec}
 \usepackage[T1]{fontenc}
 
+\def\mini@fonthelvetica{helvetica}
+% Helvetica Neue comes with macOS: elsewhere (e.g. lxplus) fall back to Noto
+\ifx\mini@font\mini@fonthelvetica
+  \IfFontExistsTF{Helvetica Neue}{}{\def\mini@font{noto}}
+\fi
+\ifx\mini@font\mini@fonthelvetica
+% text: Helvetica Neue (macOS), mono: JetBrains Mono
+% faces named explicitly: with Heavy/Black installed, XeTeX's automatic /B lookup
+% can pick those instead of Bold (full names are the same on macOS and Linux)
+\setmainfont{Helvetica Neue}[BoldFont={Helvetica Neue Bold},
+  ItalicFont={Helvetica Neue Italic}, BoldItalicFont={Helvetica Neue Bold Italic}]
+\setsansfont{Helvetica Neue}[BoldFont={Helvetica Neue Bold},
+  ItalicFont={Helvetica Neue Italic}, BoldItalicFont={Helvetica Neue Bold Italic}]
+\renewcommand{\familydefault}{\sfdefault}
+% no ligatures in code: != stays !=, not a ≠ sign
+\IfFontExistsTF{JetBrains Mono}{\setmonofont{JetBrains Mono}[Scale=MatchLowercase, Contextuals=NoAlternate, Ligatures=NoCommon]}{}
+\else
 % text: Noto Sans, mono: Noto Sans Mono
 \usepackage[sfdefault]{noto}
 % \textrm (e.g. \GeV in text mode, physics.tex) also in Noto Sans, not Noto Serif
 \setmainfont{NotoSans}[Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
   ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\fi
 
 % math: Noto Sans Math (Latin Modern Math if it is not installed)
 \usefonttheme{professionalfonts}  % don't let beamer replace the math fonts
 \usepackage{unicode-math}
+\ifx\mini@font\mini@fonthelvetica
+% symbols from Fira Math (sans, in TeX Live); letters and digits in Helvetica Neue
+% (a math font must be set before the ranges, or Latin Modern replaces them)
+\setmathfont{FiraMath-Regular.otf}
+\setmathfont{Helvetica Neue}[range={up/{num,latin,Latin}}]
+\setmathfont{Helvetica Neue Italic}[range={it/{latin,Latin}}]
+\setmathrm{Helvetica Neue}[BoldFont={Helvetica Neue Bold},
+  ItalicFont={Helvetica Neue Italic}, BoldItalicFont={Helvetica Neue Bold Italic}]
+\setmathsf{Helvetica Neue}[BoldFont={Helvetica Neue Bold},
+  ItalicFont={Helvetica Neue Italic}, BoldItalicFont={Helvetica Neue Bold Italic}]
+\else
 \IfFontExistsTF{Noto Sans Math}{\setmathfont{Noto Sans Math}}{}
 % \mathrm/\mathsf (used in \pt, \GeV, ...) also in Noto Sans
 \setmathrm{NotoSans}[Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
   ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
 \setmathsf{NotoSans}[Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
   ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\fi
 % old talks use \bm (bm package doesn't work with unicode-math)
 \providecommand{\bm}[1]{\symbf{#1}}
 
@@ -70,12 +98,6 @@
 \newunicodechar{∼}{\ensuremath{\sim}}
 \newunicodechar{✓}{\ding{51}}
 \newunicodechar{✗}{\ding{55}}
-%% \setmainfont{Avenir Next LT Pro}
-
-%% \setmainfont{TeX Gyre Heros}
-%% \setsansfont{TeX Gyre Heros} % ~ Helvetica
-%% \setmathrm{TeX Gyre Heros}
-%% \setmonofont{TeX Gyre Cursor}
 
 \setbeamerfont{title}{size=\fontsize{32}{28}, series=\bfseries}
 \setbeamerfont{author}{size=\fontsize{10}{9}}
@@ -95,70 +117,27 @@
 \setbeamerfont{block title alerted}{size=\normalsize, series=\bfseries}
 
 
-
 % -------
 % colours
 % -------
 
-%% basic colours
+% basic colours
 \definecolor{mini-black}{HTML}{353131}
 \definecolor{mini-white}{HTML}{FFFFFF}
-%% \definecolor{mini-blue}{HTML}{4074E2}
-%% \definecolor{mini-blue}{HTML}{405AE2}
-%% \definecolor{mini-blue}{HTML}{1B6AB9}
 \definecolor{mini-blue}{HTML}{1D3D75}
 \definecolor{mini-orange}{HTML}{E34C3D}
+% accent: ==highlight== and links (clatex's 'colours:' sets it from the palette hue)
+\colorlet{mini-accent}{mini-orange}
 \definecolor{mini-grey}{HTML}{636565}
 
-%% extra colours
+% extra colours
 \definecolor{mini-darkgrey}{HTML}{333333}
 \definecolor{mini-lightblue}{HTML}{B1BECA}
 \definecolor{mini-pink}{HTML}{FF65B2}
-%\definecolor{mini-pink}{HTML}{B91B5D}
 \definecolor{mini-green}{HTML}{6CC05A}
 
-%% \setbeamercolor{enumerate item}{fg=mini-blue}
-%% \setbeamercolor{alerted text}{fg=mini-blue}
-%% \setbeamercolor{section in toc}{fg=mini-black}
-
-%% %% \setbeamercolor{block title}{bg=MiniLightBlue,fg=MiniBlack}
-%% %% \setbeamercolor{block body}{bg=MiniLightBlue,fg=MiniBlack}
-
-%% %$ make the itemize bullets pixelated >
-%% \setbeamertemplate{itemize item}{
-%%   \tikz{
-%%     \draw[draw=none] (0, 0.00) rectangle (0, 0.02);
-%%     \draw[draw=none,fill=mini-blue] (0, 0.11) circle (0.04);
-%%     }
-%% }
-
-%% %% make the subitems also pixelated >, but a little smaller and gray
-%% \setbeamertemplate{itemize subitem}{
-%%     \tikz{
-%%       \draw[draw=none] (0, 0.00) rectangle (0, 0.02);
-%%       \draw[draw=none,fill=mini-grey] (0, 0.11) circle (0.04);
-%%     }
-%% }
-
-\setbeamercolor{title}{fg=mini-blue}
-\setbeamercolor{author}{fg=mini-black}
-
-\setbeamercolor{frametitle}{fg=mini-black, bg=mini-white}
-\setbeamercolor{footline}{fg=mini-black, bg=mini-white}
-
-\setbeamercolor{enumerate item}{fg=mini-blue}
 \setbeamercolor{section in toc}{fg=mini-black}
-\setbeamercolor{normal text}{fg=mini-black}
 
-\setbeamertemplate{itemize item}{\icircle{mini-blue}}
-\setbeamertemplate{itemize subitem}{\icircle{mini-grey}}
-\setbeamertemplate{itemize subsubitem}{\iemptycircle{mini-blue}}
-
-
-%
-% %
-
-\setlength\labelsep   {\dimexpr\labelsep - 0.4em\relax}
 \setlength\leftmargini{\dimexpr\leftmargini - 0.4em\relax}
 
 \setbeamertemplate{block begin}{%
@@ -189,159 +168,21 @@
 }{}
 
 
-
 \setbeamertemplate{navigation symbols}{} % disable navigation
-\setbeamertemplate{title page}{} % custom draw the title page above
-\setbeamertemplate{frametitle}{} % again, manually draw the frame title above
+\setbeamertemplate{headline}{}
 \setbeamertemplate{caption}{\tiny\insertcaption} % disable "Figure:" in the captions
 \setbeamertemplate{caption label separator}{}
 
-% use \makeatletter for our progress bar definitions
-%% \makeatletter
-%% \newcount\progressbar@tmpcounta % auxiliary counter
-%% \newcount\progressbar@tmpcountb % auxiliary counter
-%% \newdimen\progressbar@pbwidth % progressbar width
-%% \newdimen\progressbar@tmpdim % auxiliary dimension
-
-%% \newdimen\slidewidth % auxiliary dimension
-%% \newdimen\slideheight % auxiliary dimension
-
-%% % make the progress bar go across the screen
-%% \progressbar@pbwidth=\the\paperwidth
-%% \slidewidth=\the\paperwidth
-%% \slideheight=\the\paperheight
-
-%% \setbeamertemplate{footline}{
-%%   \progressbar@tmpcounta=\insertframenumber
-%%   \progressbar@tmpcountb=\inserttotalframenumber
-%%   \progressbar@tmpdim=\progressbar@pbwidth
-%%   \multiply\progressbar@tmpdim by \progressbar@tmpcounta
-%%   \divide\progressbar@tmpdim by \progressbar@tmpcountb
-
-%%   \begin{tikzpicture}
-
-%%     \draw[fill=mini-white,draw=none] (0cm,0cm) rectangle (\slidewidth,0.05cm);
-%%     \draw[fill=mini-white,draw=none] (0cm,0cm) rectangle (\progressbar@tmpdim,0.05cm);
-
-%%     \node[anchor=south east,color=mini-grey,font=\tiny,scale=0.8] at (\slidewidth,0.08cm) {\insertframenumber/\inserttotalframenumber};%
-
-%%   \end{tikzpicture}
-%% }
-%% \makeatother
-
-%% \setbeamertemplate{headline}{}
-%% \setbeamertemplate{frametitle}{
-%%   \begin{tikzpicture}
-%%     % title bar
-%%     \fill[color=mini-white] (0cm, \slideheight-0.70cm) rectangle (\slidewidth,\slideheight);
-%%     \node[anchor=north west,text width=\slidewidth-1cm,font=\Huge\bf,inner ysep=0.1cm,color=mini-blue] at (0,\slideheight) {\insertframetitle};
-%%   \end{tikzpicture}
-%% }
-
-
-%% \makeatletter
-%% \setbeamertemplate{title page}{%
-%%   \hspace*{-\beamer@leftmargin}%
-%%   \begin{tikzpicture}
-%%     % set up the entire slide as the canvas
-%%     \useasboundingbox (0,0) rectangle (\slidewidth,\slideheight);
-
-%%     % the background
-%%     \fill[color=mini-white] (0,0) rectangle(\the\paperwidth,\the\paperheight);
-
-%%     % draw the actual text
-%%     \node[anchor=south west,text width=\slidewidth-1cm,inner sep=0, outer sep=0, font=\fontsize{24}{22}\selectfont\bf, color=mini-blue] at (0.5cm,5cm) {\baselineskip=1.25cm\inserttitle\par};
-
-%%     \ifx\author\@empty\else
-%%     \node[anchor=south west,align=left,color=mini-black,font=\normalsize] at (0.5cm,3cm) {\insertauthor};
-%%     \fi
-%%     \ifx\insertinstitute\@empty\else
-%%     \node[anchor=south west,align=left,color=mini-black] at (0.5cm,2.5cm) {\insertinstitute};
-%%     \fi
-%%     \ifx\insertshortdate\@empty\else
-%%     \node[anchor=south west,align=left,color=mini-black] at (0.5cm,1.0cm) {\insertshortdate};
-%%     \fi
-%%     \ifx\insertdate\@empty\else
-%%     \node[anchor=south west,align=left,color=mini-black] at (0.5cm,0.5cm) {\insertdate};
-%%     \fi
-%%     \ifx\inserttitlegraphic\@empty\else
-%%     \node[anchor=south east] at(\slidewidth-0.5cm,0.5cm) {\inserttitlegraphic};
-%%     \fi
-%%   \end{tikzpicture}%
-%% }
-%% \makeatother
-
-
-% make the progress bar go across the screen
-\newdimen\slidewidth % auxiliary dimension
-\newdimen\slideheight % auxiliary dimension
+% paper size, for tikz drawings in talks
+\newdimen\slidewidth
+\newdimen\slideheight
 \slidewidth=\the\paperwidth
 \slideheight=\the\paperheight
 
-\setbeamertemplate{headline}{}
-
-\setbeamertemplate{footline}{
-  \hfill%
-  \begin{beamercolorbox}[wd=1cm, sep=1.2ex, right, ignorebg]{footline}%
-    \usebeamerfont{page number in head/foot}%
-    \insertframenumber/\inserttotalframenumber
-  \end{beamercolorbox}%
-}
-
-\setbeamertemplate{frametitle}{
-  \nointerlineskip%
-  \begin{beamercolorbox}[wd=\paperwidth, sep=4pt, leftskip=0.2cm, rightskip=0.2cm]{frametitle}%
-  \insertframetitle%
-  \end{beamercolorbox}%
-  \vspace*{-0.1cm}%
-}
-
-
-%% \makeatletter
-\setbeamertemplate{title page}{%
-  \hspace*{-\beamer@leftmargin}%
-  \begin{tikzpicture}
-    \useasboundingbox (0,0) rectangle (\slidewidth,\slideheight);
-    \fill[color=mini-white] (0,0) rectangle(\the\paperwidth,\the\paperheight);
-
-    \ifx\inserttitle\@empty\else%
-    \node[text centered, anchor=south west, text width=\slidewidth, inner sep=0, outer sep=0, font=\usebeamerfont{title}, color=mini-blue] at (0.0cm, 5.5cm) {\baselineskip=1.25cm\inserttitle\par};%
-    %\node[anchor=south west, text width=\slidewidth, inner sep=0, outer sep=0, font=\usebeamerfont{title}, color=mini-blue] at (0.5cm, 5.5cm) {\baselineskip=1.25cm\inserttitle\par};%
-    \fi
-    %% \ifx\insertsubtitle\@empty\else%
-    %% %%\node[anchor=south west,color=mini-black,text width=\slidewidth-1cm,inner sep=0,outer sep=0,font=\usebeamerfont{subtitle}] at (0.5cm, 4cm) {\baselineskip=1.25cm\insertsubtitle\par};%
-    %% \node[text centered, anchor=south west, color=mini-blue, font=\usebeamerfont{subtitle}, text width=\slidewidth] at (0.0cm,4cm) {\insertsubtitle};
-    %% \fi
-    \ifx\author\@empty\else
-    \node[text centered, anchor=south west, color=mini-black, font=\usebeamerfont{author},text width=\slidewidth] at (0.0cm,4.0cm) {\insertauthor};
-    %\node[anchor=south west, color=mini-black, font=\usebeamerfont{author},text width=\slidewidth] at (0.5cm,4.0cm) {\insertauthor};
-    \fi
-    % \ifx\insertinstitute\@empty\else
-    % \node[text centered, anchor=south west, color=mini-black, font=\usebeamerfont{institute}, text width=\slidewidth] at (0.0cm,3.5cm) {\insertinstitute};
-    % %\node[anchor=south west, color=mini-black, font=\usebeamerfont{institute}, text width=\slidewidth] at (0.5cm,3.5cm) {\insertinstitute};
-    % \fi
-    \ifx\insertshortdate\@empty\else
-    \node[anchor=south west,align=left,color=mini-black] at (0.5cm,1.0cm) {\insertshortdate};
-    \fi
-    \ifx\insertdate\@empty\else
-    \node[anchor=south west,align=left,color=mini-black] at (0.5cm,0.5cm) {\insertdate};
-    \fi
-    \ifx\inserttitlegraphic\@empty\else
-    \node[anchor=south east] at (\slidewidth-0.5cm,0.5cm) {\inserttitlegraphic};
-    \fi
-  \end{tikzpicture}%
-}
-%% \makeatother
-
-%%
 % -------------
 % Tikz bullets
 % -------------
 \newcommand{\icircle}[1]{
-  %% \tikz[baseline={(a.south)}]{
-  %%   %% \draw[draw=none,fill=#1] (0, 0) circle (0.05);
-  %%   \node[draw, circle, #1, fill=#1, inner sep=1pt, minimum size=0.9mm] (a) {};
-  %% }
   \tikz{
     \draw[draw=none] (0, 0.00) rectangle (0, 0.05);
     \draw[#1,fill=#1] (0,0.11) circle (0.05);
@@ -396,18 +237,10 @@
 \newcommand{\oneitemcustom}[2]{\begin{itemize} \item[#1] #2 \end{itemize}}
 \newcommand{\colorarrow}[1]{\tikz[baseline] {\draw[#1,->,line width=0.7] (0,0.1) -- (0.3,0.1);}}
 
-\newcommand{\cemph}[1]{{\color{mini-orange}#1}}
-
-%% \newcommand{\beginbackup}{\begin{frame}\onlytitle{Backup}\end{frame}}
-%% \newcommand{\hr}{\begin{center} \line(1,0){350} \end{center}}
-%% \newcommand{\titlesp}{\vspace{1cm}}
-
-%% \newcommand{\llink}[2]{%
-%%   \href{#1}{{\color{mini-orange} \underline{#2}}}%
-%% }
+\newcommand{\cemph}[1]{{\color{mini-accent}#1}}
 
 \newcommand{\llink}[2]{%
-  \href{#1}{{\color{mini-orange}\underline{#2}}}%
+  \href{#1}{{\color{mini-accent}\underline{#2}}}%
 }
 
 
@@ -416,23 +249,7 @@
 % -------------
 \newcommand{\crd}[1]{\tikz[overlay, remember picture, baseline=.5ex]\coordinate (#1);}
 
-%% \newcommand{\redbg}[1]{\tikz[baseline] \node[rectangle,thick,fill=red!30,anchor=base]{#1};}
-%% \newcommand{\bluebg}[1]{\tikz[baseline] \node[rectangle,thick,fill=mini-b!50,anchor=base]{#1};}
-%% \newcommand{\greenbg}[1]{\tikz[baseline] \node[rectangle,thick,fill=green!30,anchor=base]{#1};}
-%% \newcommand{\graybg}[1]{\tikz[baseline] \node[rectangle,thick,fill=black!30,anchor=base]{#1};}
-%% \newcommand{\tikztag}[1]{\tikz[baseline] \node [coordinate] (#1) {};}
-
-% backup slides
-\newcommand{\backupbegin}{
-  \newcounter{framenumberappendix}
-  \setcounter{framenumberappendix}{\value{framenumber}}
-
-  \begin{frame}{}
-
-    {\fontsize{2cm}{1em}\selectfont \textsc{Backup}}
-
-  \end{frame}
-}
+% backup slides: \backupbegin (below: divider slide), page numbers continue from the main talk
 \newcommand{\backupend}{
   \addtocounter{framenumberappendix}{-\value{framenumber}}
   \addtocounter{framenumber}{\value{framenumberappendix}}
@@ -455,10 +272,8 @@
 
 
 % =====================================================================
-%  iflp-hep style (after themes/iflp-hep.css). Overrides the templates
-%  above unless the theme is loaded with the 'classic' option.
+%  iflp-hep style (after themes/iflp-hep.css)
 % =====================================================================
-\ifmini@classic\else
 
 \RequirePackage{booktabs}
 \RequirePackage{colortbl}
@@ -471,6 +286,11 @@
 \definecolor{mini-codebg}{HTML}{F0EEF8}
 \definecolor{mini-codedark}{HTML}{1E1E2E}
 \definecolor{mini-codefg}{HTML}{CDD6F4}
+% slide background and text on the band (title, title page, section slides).
+% clatex's 'colours:' (.sl header) redefines all of these from one hue
+\definecolor{mini-paper}{HTML}{FFFFFF}
+\colorlet{mini-bandfg}{mini-ink}
+\colorlet{mini-bandaccent}{mini-accent}   % ==highlight== on the band
 
 % geometry (1280x720 px -> 16x9 cm: 1 px = 0.0125 cm)
 \newlength\mini@padx   \setlength\mini@padx{0.31cm}    % 25 px
@@ -484,12 +304,15 @@
 % content starts below the band (css), not vertically centred
 \beamer@centeredfalse
 
-% extra bold Noto for titles (css font-weight: 800)
-\IfFontExistsTF{NotoSans-ExtraBold.ttf}{%
+% extra bold Noto for titles (css font-weight: 800); Helvetica Neue: its bold
+\ifx\mini@font\mini@fonthelvetica
+  \newfontfamily\mini@xbold{Helvetica Neue Bold}[BoldFont={Helvetica Neue Bold}]%
+\else\IfFontExistsTF{NotoSans-ExtraBold.ttf}{%
   \newfontfamily\mini@xbold{NotoSans}[Extension=.ttf, UprightFont=*-ExtraBold, BoldFont=*-ExtraBold]%
-}{\newcommand\mini@xbold{\bfseries}}
+}{\newcommand\mini@xbold{\bfseries}}\fi
 
 \setbeamercolor{normal text}{fg=mini-ink}
+\setbeamercolor{background canvas}{bg=mini-paper}
 \setbeamercolor{structure}{fg=mini-ink}
 \setbeamercolor{title}{fg=mini-ink}
 \setbeamercolor{author}{fg=mini-ink}
@@ -537,6 +360,8 @@
     \sbox\mini@titlebox{\mini@xbold\fontsize{15}{17}\selectfont\insertframetitle}%
     \ifdim\wd\mini@titlebox>\mini@titlew
       \def\mini@titlefont{\mini@xbold\fontsize{12}{13}\selectfont}%
+      % for clatex's check of .sl slides (\sl@line: the .sl line of the frame)
+      \ifdefined\sl@line\typeout{SLCHECK title \sl@line}\fi%
     \else
       \def\mini@titlefont{\mini@xbold\fontsize{15}{17}\selectfont}%
     \fi
@@ -544,7 +369,7 @@
     \def\mini@titlefont{\mini@xbold\fontsize{22}{26}\selectfont}%
   \fi
   \begingroup\mini@titlefont\mini@measure\endgroup
-  \sbox\mini@titlebox{\parbox[b]{\mini@titlew}{\raggedright\color{mini-ink}\mini@titlefont\insertframetitle}}%
+  \sbox\mini@titlebox{\parbox[b]{\mini@titlew}{\raggedright\colorlet{mini-accent}{mini-bandaccent}\color{mini-bandfg}\mini@titlefont\insertframetitle}}%
   % vertical centring on the letters: ascenders of the first line to the
   % baseline of the last one, centred in the band (g/p/y hang below)
   \setlength\mini@titletop{\dimexpr\mini@capht
@@ -580,20 +405,46 @@
 
 \setbeamertemplate{title page}{\gdef\mini@bgmode{title}}
 
+% title page title: 30pt up to three lines, then 24pt, then 20pt (the
+% logos are below it on the right)
+\newsavebox\mini@ttlbox
+\newlength\mini@ttlbottom
+\newlength\mini@authory
+\def\mini@ttlfont#1#2{\def\mini@ttlfontcmd{\mini@xbold\fontsize{#1}{#2}\selectfont}}
+\newcommand\mini@ttlfit[1]{% does the title take less than #1 (height of its lines)?
+  \sbox\mini@ttlbox{\parbox[t]{11.5cm}{\raggedright\mini@ttlfontcmd\inserttitle}}%
+  \ifdim\dimexpr\ht\mini@ttlbox+\dp\mini@ttlbox\relax<#1\relax
+    \mini@ttlfitstrue\else\mini@ttlfitsfalse\fi}
+
 \setbeamertemplate{background}{%
   \ifx\mini@bgmode\mini@bgtitle
+    \mini@ttlfont{30}{36}%
+    \mini@ttlfit{126pt}%
+    \ifmini@ttlfits\else            % more than 3 lines
+      \mini@ttlfont{24}{29}%
+      \mini@ttlfit{130pt}%
+      \ifmini@ttlfits\else          % more than 4 lines
+        \mini@ttlfont{20}{24}%
+      \fi
+    \fi
     \begin{tikzpicture}
       \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
       \fill[mini-lavender] (0,0) rectangle (\paperwidth,\paperheight);
       % title: top left (css padding 80 px top, 50 px left; max width 920 px)
-      \node[anchor=north west, inner sep=0, text width=11.5cm, align=left, text=mini-ink,
-            font=\mini@xbold\fontsize{30}{36}\selectfont]
+      \node[name=mini@title, anchor=north west, inner sep=0, text width=11.5cm, align=left,
+            text=mini-bandfg, font=\mini@ttlfontcmd]
         at (\mini@padxl, \paperheight-1.0cm) {\inserttitle};
-      % author / institute / date / meeting: bottom left
-      \node[anchor=south west, inner sep=0, align=left, text=mini-ink]
+      % author: at its place, or below the title if the title comes down to it
+      \pgfextracty\mini@ttlbottom{\pgfpointanchor{mini@title}{south}}%
+      \setlength\mini@authory{134.22pt}% (where it was before)
+      \ifdim\dimexpr\mini@ttlbottom-23pt\relax<\mini@authory
+        \setlength\mini@authory{\dimexpr\mini@ttlbottom-23pt\relax}%
+      \fi
+      \node[anchor=base west, inner sep=0, text=mini-bandfg, font=\fontsize{11}{14}\selectfont]
+        at (\mini@padxl, \mini@authory) {\insertauthor};
+      % institute / date / meeting: bottom left
+      \node[anchor=south west, inner sep=0, align=left, text=mini-bandfg]
         at (\mini@padxl, 0.7cm) {%
-          {\fontsize{11}{14}\selectfont\insertauthor}\\[3cm]
-          % {\fontsize{8}{11}\selectfont\insertinstitute}\\[0.9cm]
           {\fontsize{8}{11}\selectfont\itshape\insertdate}\\[0.5cm]
           {\fontsize{8}{11}\selectfont\itshape\insertshortdate{}}};
       % logos: bottom right
@@ -604,8 +455,8 @@
       \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
       \fill[mini-lavender] (0,0) rectangle (\paperwidth,\paperheight);
       \node[anchor=west, inner sep=0, text width=\paperwidth-2\mini@padx, align=left,
-            text=mini-ink, font=\mini@xbold\fontsize{22}{28}\selectfont]
-        at (\mini@padx, 0.5\paperheight) {\mini@sectiontext};
+            text=mini-bandfg, font=\mini@xbold\fontsize{22}{28}\selectfont]
+        at (\mini@padx, 0.5\paperheight) {\colorlet{mini-accent}{mini-bandaccent}\mini@sectiontext};
     \end{tikzpicture}%
   \fi\fi
   \gdef\mini@bgmode{}%
@@ -618,8 +469,7 @@
   \end{frame}%
 }
 
-% backup slides: divider slide, page numbers continue from the main talk
-\renewcommand{\backupbegin}{%
+\newcommand{\backupbegin}{%
   \newcounter{framenumberappendix}%
   \setcounter{framenumberappendix}{\value{framenumber}}%
   \sectionframe{Backup}%
@@ -637,6 +487,133 @@
 
 % code blocks (css: dark rounded box)
 \newtcolorbox{slcode}{colback=mini-codedark, colframe=mini-codedark, coltext=mini-codefg,
-  boxrule=0pt, arc=1.5mm, left=0.3cm, right=0.3cm, top=0.15cm, bottom=0.15cm}
+  boxrule=0pt, sharp corners, left=0.3cm, right=0.3cm, top=0.15cm, bottom=0.15cm}
 
-\fi
+
+% =====================================================================
+%  Callouts, key numbers, timeline and process steps (clatex .sl:
+%  '> bad: ...', 'stat: ...', 'event: ...', 'step: ...'). Colours: one
+%  role each; clatex's 'colours:' sets them all from the palette hue.
+% =====================================================================
+\tcbuselibrary{skins,raster}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{mini-note}{HTML}{634D99}       % accent panels, timeline, step numbers
+\definecolor{mini-notesoft}{HTML}{F1EDFE}
+\definecolor{mini-muted}{HTML}{B8B6BD}      % bar of a plain callout
+\definecolor{mini-mutedsoft}{HTML}{F3F3F7}  % quiet panels
+\definecolor{mini-mute}{HTML}{63626A}       % grey text: dates, sub-lines
+\definecolor{mini-good}{HTML}{318C4C}       % good news (green in every palette)
+\definecolor{mini-goodsoft}{HTML}{E0F7E4}
+\definecolor{mini-bad}{HTML}{C84341}        % warnings (red in every palette)
+\definecolor{mini-badsoft}{HTML}{FFEBE9}
+
+\newcommand\mini@calloutbf[1]{% bold text in the colour of the tone
+  \let\mini@bf\textbf\renewcommand{\textbf}[1]{{\color{mini-#1}\mini@bf{##1}}}}
+% callout: \begin{slcallout}{tone} text \end{slcallout}, tone: muted note good bad.
+% A bar in the tone colour on the left, the soft tone behind; bold text in the tone colour
+\newtcolorbox{slcallout}[1]{enhanced, colback=mini-#1soft, colframe=mini-#1, coltext=mini-ink,
+  boxrule=0pt, leftrule=2pt, sharp corners, left=2.5mm, right=2.5mm, top=1.4mm, bottom=1.4mm,
+  before skip=1.5mm, after skip=1.5mm,
+  before upper={\raggedright\mini@calloutbf{#1}}}
+
+% key numbers: \begin{slstats}{n} \slstat{bg}{value colour}{value}{label}{sub} ... \end{slstats}
+\newenvironment{slstats}[1]{%
+  \begin{tcbraster}[raster columns=#1, raster equal height, raster column skip=2.5mm,
+                    raster before skip=1.5mm, raster after skip=1.5mm]}{\end{tcbraster}}
+\newcommand{\slstat}[5]{%
+  \begin{tcolorbox}[enhanced, colback=#1, colframe=#1, boxrule=0pt, sharp corners,
+                    left=3mm, right=3mm, top=2.5mm, bottom=2.5mm, coltext=mini-ink]
+    \raggedright
+    {\mini@xbold\fontsize{20}{22}\selectfont\color{#2}#3\par}\vspace{1mm}
+    {\small #4\par}%
+    \if\relax\detokenize{#5}\relax\else\vspace{0.5mm}{\scriptsize\color{mini-mute}#5\par}\fi
+  \end{tcolorbox}}
+
+% process steps: \begin{slsteps}{n} \slstep{bg}{frame}{number}{title}{detail}{arrow: 1/0} ... \end{slsteps}
+\newenvironment{slsteps}[1]{%
+  \begin{tcbraster}[raster columns=#1, raster equal height, raster column skip=6mm,
+                    raster before skip=3mm, raster after skip=1.5mm]}{\end{tcbraster}}
+\newcommand{\slstep}[6]{%
+  \begin{tcolorbox}[enhanced, colback=#1, colframe=#2, boxrule=0.5pt, sharp corners,
+                    left=2.5mm, right=2mm, top=2.2mm, bottom=1.8mm, coltext=mini-ink,
+    overlay={%
+      \node[circle, fill=mini-note, text=mini-paper, font=\bfseries\scriptsize, inner sep=0pt,
+            minimum size=3.6mm] at ([xshift=2.5mm]frame.north west) {#3};
+      \ifnum#6=1
+        \draw[-{Stealth[length=1.6mm]}, mini-note, line width=0.7pt]
+          ([xshift=1mm]frame.east) -- ([xshift=5mm]frame.east);
+      \fi}]
+    \raggedright
+    {\bfseries #4\par}%
+    \if\relax\detokenize{#5}\relax\else\vspace{0.6mm}{\small #5\par}\fi
+  \end{tcolorbox}}
+
+% timeline: \begin{sltimeline}{n} \slevent{i}{state}{date}{title}{detail} ... \end{sltimeline}
+% state: done (filled dot), now (highlighted), next (hollow: planned)
+\newcommand\mini@tln{1}
+\newenvironment{sltimeline}[1]{%
+  \par\vspace{2mm}\renewcommand\mini@tln{#1}%
+  \begin{tikzpicture}[x=\linewidth, y=1cm, trim left=0pt, trim right=\linewidth]
+    \draw[mini-rowline, line width=1pt] (0,0) -- (1,0);}{%
+  \end{tikzpicture}\par\vspace{1.5mm}}
+\newcommand{\slevent}[5]{%
+  \def\mini@st{#2}\def\mini@now{now}\def\mini@next{next}%
+  \pgfmathsetmacro\mini@x{#1/\mini@tln}%
+  \ifx\mini@st\mini@next
+    \def\mini@datec{mini-mute}\def\mini@titlec{mini-mute}%
+  \else\ifx\mini@st\mini@now
+    \def\mini@datec{mini-note}\def\mini@titlec{mini-note}%
+  \else
+    \def\mini@datec{mini-note}\def\mini@titlec{mini-ink}%
+  \fi\fi
+  \node[anchor=south west, inner sep=0, font=\scriptsize\bfseries, text=\mini@datec]
+    at ([yshift=2.6mm]\mini@x,0) {#3};
+  \ifx\mini@st\mini@next
+    \filldraw[fill=mini-paper, draw=mini-muted, line width=0.8pt] ([xshift=1.3mm]\mini@x,0) circle (1.1mm);
+  \else\ifx\mini@st\mini@now
+    \fill[mini-note] ([xshift=1.3mm]\mini@x,0) circle (2.3mm);
+    \fill[mini-paper] ([xshift=1.3mm]\mini@x,0) circle (1.75mm);
+    \fill[mini-note] ([xshift=1.3mm]\mini@x,0) circle (1.3mm);
+  \else
+    \fill[mini-note] ([xshift=1.3mm]\mini@x,0) circle (1.3mm);
+    \fill[mini-paper] ([xshift=1.3mm]\mini@x,0) circle (0.55mm);
+  \fi\fi
+  \node[anchor=north west, inner sep=0, align=flush left, text=mini-ink, text width={\linewidth/\mini@tln-3mm}]
+    at ([yshift=-3.4mm]\mini@x,0) {\raggedright{\bfseries\color{\mini@titlec}#4\par}%
+      \if\relax\detokenize{#5}\relax\else\vspace{0.5mm}{\scriptsize #5\par}\fi};}
+
+
+% =====================================================================
+%  Plot layout of clatex .sl slides: plots take the height that the
+%  text leaves. clatex measures the text of the frame (or column) in
+%  \slMeas and gives each row of plots (available - text - gaps)/rows.
+%  Leftover space (plots limited by their width) goes between text and
+%  plots (\vskip plus 1fill).
+% =====================================================================
+\newdimen\slTitleH
+\newdimen\slAvail   % height of the frame body
+\newdimen\slColH     % height of a column with plots
+\newdimen\slFigH     % height of one row of plots
+\newbox\slMeas
+\newdimen\slGap      \slGap=0.3cm     % at least this between text and plots
+\newdimen\slRowGap   \slRowGap=0.12cm % between rows of plots
+\newdimen\slBottom   \slBottom=0.35cm % kept free above the page number
+\newdimen\slMinFig   \slMinFig=0.12\textheight
+% \slbody{1}: frame with title, \slbody{0}: without
+% (beamer typesets the body before the title template runs: the band height
+% is computed here, as in the frametitle template)
+\newdimen\slTopTitled   \slTopTitled=9pt  % beamer's space above the body (calibrated)
+\newdimen\slTopPlain    \slTopPlain=6.75pt
+\newcommand\slbody[1]{%
+  \ifnum#1=1
+    \begingroup\mini@xbold\fontsize{22}{26}\selectfont\mini@measure\endgroup
+    \slTitleH=\dimexpr\mini@capht+2\mini@desc+2\mini@bandpad+\mini@gap+\slTopTitled\relax
+  \else
+    \slTitleH=\slTopPlain
+  \fi
+  \slAvail=\dimexpr\textheight-\slTitleH-\slBottom\relax}
+% \slsetfigh{available}{rows}{gaps}{row gaps}: \slFigH from the measured text in \slMeas
+\newcommand\slsetfigh[4]{%
+  \slFigH=\dimexpr(#1-\ht\slMeas-\dp\slMeas-#3\slGap-#4\slRowGap)/#2\relax
+  \ifdim\slFigH<\slMinFig \slFigH=\slMinFig\fi}

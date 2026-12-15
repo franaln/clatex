@@ -1,0 +1,34 @@
+"""The .sl simplified slides syntax."""
+
+#
+# Simplified slides syntax (.sl files)
+#
+# See README.md for the full syntax. Summary:
+#
+#   title: ...            header (before the first frame): title, author,
+#   author: ...           institute, meeting, date, logos. Header lines starting
+#   meeting: ...          with '\' go to the preamble (\usepackage, \newcommand)
+#   date: ...
+#
+#   # Frame title         new frame ('#' alone: frame without title)
+#   #! Big text           section frame
+#   @backup               start backup slides
+#   - item / 1. item      lists, nested by indentation
+#   ! a.pdf b.pdf         row of plots (globs allowed; w=0.3 h=0.4 cols=3)
+#   | a | b |             markdown table (w=0.8 h=0.5 scale=0.6 spec=lp{5cm} after the last '|' of the header)
+#   ::: 0.6               columns (':::' alone closes them)
+#   ::: 0.6 c             vertical alignment of the column: t (default), c, b
+#   ~  ~~  ~ 1cm  ~ fill  vertical space (0.3cm per '~', explicit size, or \vfill)
+#   @center / @vcenter    centre the slide content (both ways / only vertically)
+#   ```                   verbatim code block
+#   $$ ... $$, \begin{..} raw LaTeX
+#   % comment             full-line comment
+#
+#   @for var in a b c     repeat the lines until '@end', replacing {var}
+#   @for f in plots/*.pdf   files: {f}, {f.stem}, {f.name}, {f.dir}, {f.ext}
+#   @for v, u in a:x b:y    several variables;  '@for v in {pylist}' python list
+#   @python ... @end      run python: what it prints is inserted as .sl lines;
+#                         names defined there can be used as {name}, {d[var]}
+#
+#   inline: $math$, **bold**, ==highlight==, `code`, [text](url), bare urls, ->, =>
+#   '_', '&', '%', '#', '^' outside math/commands are escaped automatically

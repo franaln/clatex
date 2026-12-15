@@ -1,0 +1,12 @@
+#! /usr/bin/env python3
+""" clatex from a checkout, without installing: runs the clatex package next to bin/ """
+import os
+import sys
+
+# the repo root (bin/..): clatex may be called through a symlink
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+
+from clatex.cli import main
+
+if __name__ == '__main__':
+    sys.exit(main())
