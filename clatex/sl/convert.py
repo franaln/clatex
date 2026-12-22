@@ -6,8 +6,8 @@ from ..output import print_err, print_warn
 from .check import sl_sources
 from .colours import sl_palette
 from .expand import SlError, sl_expand, sl_mark_headers, sl_pop_mark
-from .inline import SL_DEFAULT_LOGOS, sl_inline
-from .layout import sl_render_frame_body
+from .inline import SL_DEFAULT_LOGOS, sl_inline, sl_read_group
+from .layout import sl_col_header, sl_render_frame_body
 
 
 def sl_to_tex(text):
@@ -49,6 +49,8 @@ def sl_to_tex(text):
                 print_warn('Ignoring header line: %s' % st)
             continue
 
+        if not in_code and st.startswith(':::'):
+            sl_col_header(st[3:].strip(), srcline)   # errors with the source line
         frames[-1][2].append(line)
 
     tex = []
@@ -76,7 +78,7 @@ def sl_to_tex(text):
     tex.append('')
     if 'title' in meta:
         tex.append(r'\title{%s}' % meta['title'])
-    tex.append(r'\author{%s}' % meta['author'])
+    tex.append(r'\author{%s}' % sl_author(meta['author']))
     # tex.append(r'\institute{%s}' % meta['institute'])
     tex.append(r'\date[%s]{%s}' % (meta.get('meeting', ''), meta['date']))
     logos = meta['logos'].split()
@@ -141,6 +143,25 @@ def sl_to_tex(text):
     tex.append('')
 
     return '\n'.join(tex)
+
+def sl_author(text):
+    """ 'A. One, {B. Two}': the author in braces (e.g. the speaker) is underlined.
+    Only braces around a whole name: LaTeX ones ('Garc{\\'i}a', '\\textbf{X}') are kept """
+    out = []
+    i = 0
+    while i < len(text):
+        if text[i] == '\\':
+            out.append(text[i:i+2])
+            i += 2
+            continue
+        j = i + 1
+        if text[i] == '{':
+            j = sl_read_group(text, i)
+            if (i == 0 or text[i-1] in ' ,') and (j >= len(text) or text[j] in ' ,'):
+                out.append(r'\slunderline')
+        out.append(text[i:j])
+        i = j
+    return ''.join(out)
 
 sl_re_frame_opts = re.compile(r'^#\{([^{}]*)\}')
 

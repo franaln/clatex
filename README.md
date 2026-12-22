@@ -54,7 +54,8 @@ Helvetica Neue comes with macOS. With BasicTeX instead of MacTeX, add the packag
 `sudo tlmgr install firamath noto fontspec unicode-math ...`. Homebrew's python refuses a global
 `pip install` ("externally-managed-environment"): use pipx or uv.
 
-The bash completion (`clatex_completion`) needs `autoload bashcompinit && bashcompinit` in zsh.
+Bash completion: add `eval "$(clatex --completion bash)"` to `~/.bashrc` (in zsh, to `~/.zshrc` after
+`autoload bashcompinit && bashcompinit`).
 
 
 
@@ -74,6 +75,7 @@ clatex talk.sl --onlytex -t talk.tex -k   # get the generated .tex (to tune it b
 title: Photon ID Combination\\update
 meeting: Photon ID meeting
 % defaults: author: Francisco Alonso, institute: UNLP/IFLP, date: \today
+%           author: A. One, {B. Two}     underlines the author in braces (e.g. the speaker)
 %           logos: iflp_logo.pdf atlas_logo.pdf  ('none' to remove)
 %           font: helvetica  (Helvetica Neue, Fira Math, JetBrains Mono; Noto Sans
 %                 where Helvetica Neue is not installed) or noto
@@ -111,8 +113,9 @@ meeting: Photon ID meeting
 ::: 0.4
 ! plot.pdf
 :::                                         end of columns
-::: 0.4 c                                   vertical alignment in the column: t (top, default),
-                                            c (centre) or b (bottom); all columns of the row
+:::{c} 0.4                                  centre the column, vertically and horizontally (like
+                                            '#{c}'); :::{vc} only vertically, :::{b} at the bottom
+                                            (default: top, left aligned); all columns of the row
                                             get the height of the tallest (or what the plots take)
 
 ~                                           vertical space between anything (0.3cm per '~': ~~ = 0.6cm)
@@ -184,6 +187,11 @@ colours: plum dark       # light text on dark slides
 ```
 
 Without `colours:` the theme keeps its own colours (lavender band, red highlight).
+
+![colours: palettes in light, strong and dark mode](docs/colours.svg)
+
+(drawn by `docs/make_colours_svg.py` from `clatex/sl/colours.py` and, for `default`, the theme's
+`.sty`: run it again after changing the colours)
 
 #### Callouts, key numbers, steps and timeline
 

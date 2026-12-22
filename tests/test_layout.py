@@ -43,16 +43,16 @@ class Layout(unittest.TestCase):
 
     def test_columns_without_plots_unchanged(self):
         out = sl_render_frame_body(['::: 0.5', '- a', '::: 0.5', '- b', ':::'])
-        self.assertIn(r'\begin{minipage}{0.500\textwidth}', out)
+        self.assertIn(r'\begin{minipage}[t]{0.500\textwidth}\vspace{0pt}', out)
         self.assertNotIn(r'\slColH', out)
 
     def test_columns_with_plots_aligned(self):
-        out = sl_render_frame_body(['::: 0.4 c', '- text', '::: 0.6', '! a.pdf', ':::'])
+        out = sl_render_frame_body([':::{vc} 0.4', '- text', '::: 0.6', '! a.pdf', ':::'])
         self.assertIn(r'\begin{minipage}[t][\slColH][c]{0.400\textwidth}\vspace{0pt}', out)
         self.assertIn(r'\begin{minipage}[t][\slColH][t]{0.600\textwidth}\vspace{0pt}', out)
 
     def test_columns_without_plots_aligned(self):
-        out = sl_render_frame_body(['::: b 0.3', '- a', '::: c', '- b', ':::'])
+        out = sl_render_frame_body([':::{b} 0.3', '- a', ':::{vc}', '- b', ':::'])
         # measured, then all as high as the tallest
         self.assertIn(r'\setbox\slMeas\hbox{', out)
         self.assertIn(r'\slColH=\dimexpr\ht\slMeas+\dp\slMeas\relax', out)

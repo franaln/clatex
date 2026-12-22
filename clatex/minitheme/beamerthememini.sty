@@ -239,8 +239,14 @@
 
 \newcommand{\cemph}[1]{{\color{mini-accent}#1}}
 
+% underline at a fixed depth (\underline goes below the descenders: lower for 'py')
+\newcommand{\slunderline}[1]{%
+  \leavevmode\setbox0\hbox{#1}\copy0\llap{\rule[-0.35ex]{\wd0}{0.5pt}}%
+}
+% in the pdf metadata (author: {B. Two}), only the text
+\pdfstringdefDisableCommands{\def\slunderline#1{#1}}
 \newcommand{\llink}[2]{%
-  \href{#1}{{\color{mini-accent}\underline{#2}}}%
+  \href{#1}{{\color{mini-accent}\slunderline{#2}}}%
 }
 
 
@@ -455,7 +461,7 @@
       \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
       \fill[mini-lavender] (0,0) rectangle (\paperwidth,\paperheight);
       \node[anchor=west, inner sep=0, text width=\paperwidth-2\mini@padx, align=left,
-            text=mini-bandfg, font=\mini@xbold\fontsize{22}{28}\selectfont]
+            text=mini-bandfg, font=\mini@xbold\fontsize{30}{38}\selectfont]
         at (\mini@padx, 0.5\paperheight) {\colorlet{mini-accent}{mini-bandaccent}\mini@sectiontext};
     \end{tikzpicture}%
   \fi\fi

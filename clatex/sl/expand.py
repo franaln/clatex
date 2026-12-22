@@ -45,10 +45,10 @@ def sl_glob(pattern):
 def sl_subst(line, env, ns=None):
     """ Replace {var}, {f.stem}, {units[var]}: loop variables and names defined
         in @python blocks. Other braces (LaTeX arguments) and the options of a
-        slide ('#{c} Title') are kept """
+        slide and of columns ('#{c} Title', ':::{c} 0.6') are kept """
     ns = ns or {}
     def rep(m):
-        if m.start() == 1 and line[0] == '#':
+        if line[:m.start()] == '#' or line[:m.start()].lstrip() == ':::':
             return m.group(0)
         expr = m.group(1)
         name = re.match(r'[A-Za-z_]\w*', expr).group(0)
@@ -135,7 +135,7 @@ def sl_loop_items(names, spec, env, ns):
         items.append({ n: (SlItem(x) if isinstance(x, str) else x) for n, x in zip(names, v) })
     return items
 
-# Source line of each frame header, kept through @for/@python expansion with a
+# Source line of each frame header (and column header ':::'), kept through @for/@python expansion with a
 # marker appended to the line. Used to write the .slmap (pdf page -> .sl line)
 SL_LINE_MARK = '\x01L'
 
@@ -143,7 +143,7 @@ sl_re_mark = re.compile(r'\s*\x01L(\d+)$')
 
 def sl_is_header(line):
     st = line.strip()
-    return line.startswith('#') or st == '@backup'
+    return line.startswith('#') or st == '@backup' or st.startswith(':::')
 
 def sl_mark_line(line, n):
     if sl_is_header(line) and SL_LINE_MARK not in line:

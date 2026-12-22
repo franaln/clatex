@@ -1,5 +1,10 @@
-title: Efficiency measurement
+title: Efficiency measurement for photon identification
+author: {Francisco Alonso}, Juan Perez
 meeting: Group meeting
+date: Dec 22, 2026
+logos: iflp_logo.pdf atlas_logo.pdf
+colours: slate
+
 % font: helvetica      (default; 'noto' for Noto Sans)
 % colours: teal        one hue for the whole theme: blue teal forest warm plum lavender
 %                      slate red or 0-360, + 'strong' or 'dark'. Without it: lavender band
@@ -7,7 +12,7 @@ meeting: Group meeting
 
 #{vc} Overview
 
-::: 0.6
+:::{vc} 0.6
 - Efficiency measured with two independent methods
 - Code and instructions: [example repository](https://example.org/efficiency)
 - Binning:
@@ -17,14 +22,17 @@ meeting: Group meeting
   - Method A: tag and probe (10-150 \gev)
   - Method B: template fit (15-150 \gev)
 - Combination as a weighted average of both
+
 ::: 0.4
-| Systematic | A | B | scale=0.7
+
+| Systematic | A | B | scale=0.9 spec={lcc}
 |---|---|---|
 | Closure | x | x |
 | Background shape | | x |
 | Fit range | | x |
 | MC statistics | x | x |
 | Tag selection | x | |
+
 :::
 
 # Signal peak

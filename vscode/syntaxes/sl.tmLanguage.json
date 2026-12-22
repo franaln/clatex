@@ -22,6 +22,9 @@
       "include": "#end"
     },
     {
+      "include": "#author"
+    },
+    {
       "include": "#header"
     },
     {
@@ -65,6 +68,26 @@
     "comment": {
       "match": "^\\s*%.*$",
       "name": "comment.line.percentage.clatex"
+    },
+    "author": {
+      "match": "^(author)\\s*(:)(.*)$",
+      "captures": {
+        "1": {
+          "name": "keyword.other.header.clatex"
+        },
+        "2": {
+          "name": "punctuation.separator.key-value.clatex"
+        },
+        "3": {
+          "name": "string.unquoted.header.clatex",
+          "patterns": [
+            {
+              "match": "(?<=[\\s,:])\\{[^{}]*\\}(?=[\\s,]|$)",
+              "name": "markup.underline.author.clatex"
+            }
+          ]
+        }
+      }
     },
     "header": {
       "match": "^(title|author|institute|meeting|date|logos|fontsize|aspect)\\s*(:)(.*)$",
@@ -242,15 +265,24 @@
       ]
     },
     "columns": {
-      "match": "^\\s*(:::)\\s*([0-9.]*)(.*)$",
+      "match": "^\\s*(:::)(?:(\\{)(c|vc|b)(\\}))?\\s*([0-9.]*)(.*)$",
       "captures": {
         "1": {
           "name": "keyword.control.columns.clatex"
         },
         "2": {
-          "name": "constant.numeric.width.clatex"
+          "name": "keyword.control.columns.clatex"
         },
         "3": {
+          "name": "variable.parameter.option.clatex"
+        },
+        "4": {
+          "name": "keyword.control.columns.clatex"
+        },
+        "5": {
+          "name": "constant.numeric.width.clatex"
+        },
+        "6": {
           "name": "invalid.illegal.clatex"
         }
       }

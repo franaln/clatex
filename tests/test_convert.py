@@ -1,3 +1,4 @@
+import re
 import unittest
 
 from clatex.sl.convert import sl_to_tex
@@ -34,6 +35,16 @@ class Convert(unittest.TestCase):
         self.assertIn(r'\usetheme[font=noto]{mini}', tex)
         self.assertIn(r'\definecolor{mini-paper}', tex)
 
+    def test_author_underlined(self):
+        def author(text):
+            tex = convert('author: %s\n# A\n' % text)
+            return re.search(r'^\\author\{(.*)\}$', tex, re.M).group(1)
+        self.assertEqual(author('A. One, {B. Two}, C. Three'), r'A. One, \slunderline{B. Two}, C. Three')
+        self.assertEqual(author(r"{Jos\'{e} One}, B. Two"), r"\slunderline{Jos\'{e} One}, B. Two")
+        # no braces, or the braces of LaTeX commands and accents: unchanged
+        for text in ('A. One, B. Two', r"Garc{\'i}a, {\'A}lvaro", r'\textbf{A. One}, B. Two'):
+            self.assertEqual(author(text), text)
+
     def test_preamble_lines(self):
         self.assertIn(r'\usepackage{xyz}', convert('\\usepackage{xyz}\n# A\n'))
 
@@ -63,6 +74,34 @@ class Convert(unittest.TestCase):
         self.assertIn(r'\begin{frame}{T x}', tex)
         self.assertIn(r'\begin{frame}{T y}', tex)
         self.assertEqual(tex.count(r'\par\vfill'), 2)
+
+    def test_column_options(self):
+        def cols(header):
+            tex = convert('# A\n%s\nleft\n::: 0.4\nright\n:::\n' % header)
+            return tex.split(r'\begin{minipage}')[1:]
+        # without option: top, left aligned, no common height
+        a, b = cols('::: 0.6')
+        self.assertTrue(a.startswith('[t]{0.600\\textwidth}\\vspace{0pt}\n\\raggedright'))
+        # c: centred in both directions, the other column at the top
+        tex = convert('# A\n:::{c} 0.6\nleft\n::: 0.4\nright\n:::\n')
+        self.assertIn('[\\slColH][c]{0.600\\textwidth}\\vspace{0pt}\n\\centering\n', tex)
+        self.assertIn('[\\slColH][t]{0.400\\textwidth}\\vspace{0pt}\n\\raggedright\n', tex)
+        # vc: only vertically; b: bottom; width optional
+        tex = convert('# A\n:::{vc}\nleft\n:::{b}\nright\n:::\n')
+        self.assertIn('[\\slColH][c]{0.500\\textwidth}\\vspace{0pt}\n\\raggedright\n', tex)
+        self.assertIn('[\\slColH][b]{0.500\\textwidth}\\vspace{0pt}\n\\raggedright\n', tex)
+
+    def test_column_option_inside_for(self):
+        tex = convert('@for c in x\n# A {c}\n:::{c} 0.5\n{c}\n:::\n@end\n')
+        self.assertIn('[\\slColH][c]{0.500\\textwidth}', tex)
+
+    def test_old_and_unknown_column_options(self):
+        with self.assertRaisesRegex(SlError, r"line 3: '::: c' .*':::\{vc\} 0.6'"):
+            convert('# A\n\n::: 0.6 c\nx\n:::\n')
+        with self.assertRaisesRegex(SlError, r'line 2: .*:::\{t\}'):
+            convert('# A\n:::{t} 0.6\nx\n:::\n')
+        with self.assertRaisesRegex(SlError, r"unexpected 'x'"):
+            convert('# A\n::: 0.6 x\nx\n:::\n')
 
     def test_unknown_frame_option(self):
         with self.assertRaisesRegex(SlError, r'line 3: .*#\{cv\}'):

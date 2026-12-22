@@ -8,7 +8,7 @@
 #   title: ...            header (before the first frame): title, author,
 #   author: ...           institute, meeting, date, logos. Header lines starting
 #   meeting: ...          with '\' go to the preamble (\usepackage, \newcommand)
-#   date: ...
+#   date: ...             author: A. One, {B. Two} underlines the author in braces
 #
 #   # Frame title         new frame ('#' alone: frame without title)
 #   #{c} Title            centre the content of the frame ('#{vc}': only vertically)
@@ -18,7 +18,7 @@
 #   ! a.pdf b.pdf         row of plots (globs allowed; w=0.3 h=0.4 cols=3)
 #   | a | b |             markdown table (w=0.8 h=0.5 scale=0.6 spec=lp{5cm} after the last '|' of the header)
 #   ::: 0.6               columns (':::' alone closes them)
-#   ::: 0.6 c             vertical alignment of the column: t (default), c, b
+#   :::{c} 0.6            centre the column (like '#{c}'); {vc}: only vertically, {b}: bottom
 #   ~  ~~  ~ 1cm  ~ fill  vertical space (0.3cm per '~', explicit size, or \vfill)
 #   ```                   verbatim code block
 #   $$ ... $$, \begin{..} raw LaTeX
