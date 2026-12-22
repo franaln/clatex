@@ -1,7 +1,7 @@
 import unittest
 
 from clatex.sl.convert import sl_to_tex
-from clatex.sl.expand import sl_expand, sl_mark_headers
+from clatex.sl.expand import SlError, sl_expand, sl_mark_headers
 
 
 def convert(text):
@@ -41,23 +41,38 @@ class Convert(unittest.TestCase):
         self.assertIn(r'\begin{frame}[fragile]{A}', convert('# A\n```\nx = 1\n```\n'))
 
 
-    def test_center_and_vcenter(self):
-        tex = convert('# A\n@center\nText\n\n# B\n- a\n@vcenter\n\n# C\n- c\n')
-        a, b, c = tex.split(r'\begin{frame}')[-3:]
-        # @center: fills above and below, centred lines; the directive is removed
+    def test_centred_frames(self):
+        tex = convert('#{c} A\nText\n\n#{vc} B\n- a\n\n# C\n- c\n\n#{c}\nText\n')
+        a, b, c, d = tex.split(r'\begin{frame}')[-4:]
+        # c: fills above and below, centred lines
+        self.assertTrue(a.startswith('{A}'))
         self.assertIn('\\centering\n\\slbody{1}\n\n\\vfill\n', a)
         self.assertIn('\\par\\vfill\n', a)
-        self.assertNotIn('@center', a)
-        # @vcenter (anywhere in the frame): only vertical, lists stay left aligned
+        # vc: only vertical, lists stay left aligned
+        self.assertTrue(b.startswith('{B}'))
         self.assertIn('\\raggedright\n\\slbody{1}\n\n\\vfill\n', b)
-        self.assertNotIn('@vcenter', b)
         # other frames unchanged
         self.assertNotIn(r'\vfill', c)
+        # without title
+        self.assertTrue(d.startswith('{}'))
+        self.assertIn('\\centering\n\\slbody{0}\n\n\\vfill\n', d)
 
-    def test_center_in_code_block_is_code(self):
-        tex = convert('# A\n```\n@center\n```\n')
-        self.assertIn('@center', tex)
-        self.assertNotIn(r'\vfill', tex)
+    def test_centred_frame_inside_for(self):
+        # the loop variable 'c' does not replace the option
+        tex = convert('@for c in x y\n#{c} T {c}\ntext\n@end\n')
+        self.assertIn(r'\begin{frame}{T x}', tex)
+        self.assertIn(r'\begin{frame}{T y}', tex)
+        self.assertEqual(tex.count(r'\par\vfill'), 2)
+
+    def test_unknown_frame_option(self):
+        with self.assertRaisesRegex(SlError, r'line 3: .*#\{cv\}'):
+            convert('# A\n\n#{cv} B\n')
+
+    def test_old_center_directives(self):
+        with self.assertRaisesRegex(SlError, r'line 2: @vcenter .*#\{vc\}'):
+            convert('\n# A\n- a\n@vcenter\n')
+        self.assertIn('@center', convert('# A\n```\n@center\n```\n'))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -7,6 +7,7 @@ import hashlib
 import subprocess
 
 from . import config
+from . import preload
 from .config import minitheme_dir, texinputs_orig
 from .output import print_err, print_info, print_warn
 from .sl.check import SlFrames, sl_sources
@@ -219,6 +220,41 @@ def remove_aux(name):
         except OSError:
             pass
 
+def _preload_args(input_path):
+    """ (build dir, name, tex lines, latex argv, key) to typeset input_path with a
+    preloaded latex run (see preload.py), or None if it can't be used """
+    a = config.args
+    if (config.clatex_dir is None or input_path not in sl_sources or getattr(a, 'no_preload', False)
+            or a.verbose or a.only or a.bibtex or getattr(a, 'rm_tmp', False)):
+        return None
+    build_dir = os.path.abspath(config.clatex_dir)
+    name = os.path.basename(input_path)[:-4]
+    if not preload.usable_paths(build_dir, name):
+        return None
+    try:
+        lines = open(input_path).read().split('\n')
+    except OSError:
+        return None
+    n = preload.split_preamble(lines)
+    if n is None:
+        return None
+    argv = [a.engine, '-output-directory=%s' % build_dir, '-interaction=batchmode',
+            '-file-line-error', '--shell-escape', '-jobname=%s' % name]
+    key = preload.make_key('\n'.join(lines[:n]), argv, extra_dirs=[minitheme_dir])
+    return build_dir, name, lines, argv, key
+
+def start_preload(input_path):
+    """ After a compilation (and after reading its log: latex rewrites it):
+    start the next latex run, that waits with the preamble already read """
+    args = _preload_args(input_path)
+    if args is None:
+        return
+    build_dir, name, lines, argv, key = args
+    try:
+        preload.start(build_dir, name, lines, argv, key)
+    except OSError as e:
+        print_warn('Cannot preload latex: %s' % e)
+
 def compile_tex(input_path, output_path):
 
     if config.clatex_dir is not None:
@@ -267,7 +303,18 @@ def compile_tex(input_path, output_path):
     # aux files are kept between compilations (.clatex): run latex again only
     # while the files it reads back change, like latexmk
     state = aux_state(name)
-    subprocess.call(pdflatex_cmd, shell=True)
+    # first pass with the latex run that already read the preamble, if there is one
+    preloaded = False
+    pre = _preload_args(input_path)
+    if pre is not None:
+        build_dir, _, lines, _, key = pre
+        preloaded = preload.run(build_dir, name, lines, key)
+        if not preloaded and config.args.debug:
+            print_info('preloaded latex not used: %s' % preload.last_reason)
+    elif config.clatex_dir is not None:
+        preload.stop(config.clatex_dir, name)   # it would write the same log, aux, pdf
+    if not preloaded:
+        subprocess.call(pdflatex_cmd, shell=True)
     frames = SlFrames(input_path, sl_sources[input_path]) if input_path in sl_sources else None
     passes = 1
 
@@ -311,7 +358,7 @@ def compile_tex(input_path, output_path):
             compile_ok, compile_info = colorize_latex_output(logfile, False)
 
     if config.args.debug:
-        print_info('latex passes: %d' % passes)
+        print_info('latex passes: %d%s' % (passes, ' (first one preloaded)' if preloaded else ''))
 
     if os.path.isfile(logfile):
         compile_ok, compile_info = colorize_latex_output(logfile, frames=frames)

@@ -18,9 +18,12 @@ clatex
   again only while the aux files change (like latexmk). Usually a single pass, ~3x faster.
   `-f` starts from a clean build dir, `-c` removes it, `--rm-tmp` removes it after compiling,
   `-a` forces a single pass.
+- Preloaded latex (`.sl` slides): after each compilation the next latex run starts in the
+  background, reads the preamble (beamer, theme, fonts: most of the time) and waits. The next
+  compilation (`-w`, VS Code, or plain `clatex`) only typesets the slides: ~0.6 s instead of
+  ~1.8 s. It is used only if the preamble, the latex command and the theme files did not change,
+  and it stops by itself after 30 minutes unused. `--no-preload` turns it off.
 
-To do:
-- Improve documentation and examples
 
 ## Install
 
@@ -53,30 +56,6 @@ Helvetica Neue comes with macOS. With BasicTeX instead of MacTeX, add the packag
 
 The bash completion (`clatex_completion`) needs `autoload bashcompinit && bashcompinit` in zsh.
 
-
-## Example of slides from python script
-
-* slides.py:
-```
-bframe()
-print('This is some text ...')
-eframe()
-
-bframe('Plots')
-img(0.45, 'plot1.png')
-img(0.45, 'plot2.png')
-eframe()
-
-for i in range(2):
-    bframe(f'This is plot {i}')
-    img(0.8, f'plot{i}.png')
-    eframe()
-```
-
-* To compile
-```
-clatex slides.py
-```
 
 
 ## Simplified slides (.sl)
@@ -139,9 +118,6 @@ meeting: Photon ID meeting
 ~                                           vertical space between anything (0.3cm per '~': ~~ = 0.6cm)
 ~ 1cm                                       explicit size (~ 0.5 = 0.5cm, ~ -0.2 to tighten)
 ~ fill                                      push what follows to the bottom (\vfill)
-@center                                     centre the content of the slide, vertically and
-                                            horizontally (a line of its own, anywhere in the slide)
-@vcenter                                    only vertically (lists stay left aligned)
 
 $$ \epsilon = N_{pass}/N_{total} $$
 \begin{tikzpicture} ... \end{tikzpicture}   environments are passed raw (also tabular, etc.)
@@ -154,6 +130,9 @@ some command
 
 #! Big centered text                        section slide
 #                                           frame without title
+#{c} Title                                  centre the content of the slide, vertically and
+                                            horizontally ('#{c}' alone: without title)
+#{vc} Title                                 only vertically (lists stay left aligned)
 
 @backup                                     backup slides (numbering stops)
 ````

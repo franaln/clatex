@@ -24,6 +24,44 @@ class Expand(unittest.TestCase):
         out = sl_expand(['@python', 'print("# P")', '@end'])
         self.assertEqual([sl_pop_mark(l)[0] for l in out], ['# P'])
 
+    def test_for_python_list(self):
+        out = sl_expand(["@for eta in ['0.0-0.6', '0.6-1.37']", '- {eta}', '@end'])
+        self.assertEqual(out, ['- 0.0-0.6', '- 0.6-1.37'])
+
+    def test_for_range_and_zip(self):
+        self.assertEqual(sl_expand(['@for i in range(1, 3)', '- {i}', '@end']), ['- 1', '- 2'])
+        out = sl_expand(["@for a, b in zip(['x', 'y'], [1, 2])", '- {a}{b}', '@end'])
+        self.assertEqual(out, ['- x1', '- y2'])
+
+    def test_for_dict_literal(self):
+        out = sl_expand(["@for v, u in {'Reta': '-', 'Rphi': '%'}", '- {v} [{u}]', '@end'])
+        self.assertEqual(out, ['- Reta [-]', '- Rphi [%]'])
+        out = sl_expand(["@for v in {'Reta': '-', 'Rphi': '%'}", '- {v}', '@end'])
+        self.assertEqual(out, ['- Reta', '- Rphi'])
+
+    def test_set_and_for_over_name(self):
+        out = sl_expand(["@set units = {'Reta': '-', 'Rphi': '%'}", '@for v, u in units', '- {v} [{u}]', '@end'])
+        self.assertEqual(out, ['- Reta [-]', '- Rphi [%]'])
+
+    def test_set_used_in_text(self):
+        out = sl_expand(["@set units = {'Reta': '-'}", '@for v in Reta', '- {v} [{units[v]}]', '@end'])
+        self.assertEqual(out, ['- Reta [-]'])
+
+    def test_word_that_is_not_a_name(self):
+        self.assertEqual(sl_expand(['@for v in Reta', '- {v}', '@end']), ['- Reta'])
+
+    def test_undefined_name_in_expression_is_an_error(self):
+        with self.assertRaises(SlError):
+            sl_expand(['@for v in range(n)', '- {v}', '@end'])
+
+    def test_set_error_reports_line(self):
+        with self.assertRaises(SlError) as e:
+            sl_expand(['# a', '@set x = 1/0'])
+        self.assertIn('line 2', str(e.exception))
+
+    def test_set_in_code_block_is_code(self):
+        self.assertEqual(sl_expand(['```', '@set x = 1', '```']), ['```', '@set x = 1', '```'])
+
     def test_latex_braces_left_alone(self):
         self.assertEqual(sl_expand([r'\textbf{x}']), [r'\textbf{x}'])
 

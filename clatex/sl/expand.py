@@ -1,4 +1,4 @@
-"""Generated slides: '@for' loops and '@python' blocks, and the .sl line of each header."""
+"""Generated slides: '@for' loops, '@set' lines and '@python' blocks, and the .sl line of each header."""
 
 import os
 import re
@@ -31,6 +31,7 @@ class SlError(Exception):
     pass
 
 sl_re_for = re.compile(r'^\s*@for\s+(.+?)\s+in\s+(.*)$')
+sl_re_set = re.compile(r'^\s*@set\s+(.+)$')
 
 def sl_glob(pattern):
     """ Glob in the current dir, then in images/ and figures/ (natural order) """
@@ -43,9 +44,12 @@ def sl_glob(pattern):
 
 def sl_subst(line, env, ns=None):
     """ Replace {var}, {f.stem}, {units[var]}: loop variables and names defined
-        in @python blocks. Other braces (LaTeX arguments) are kept """
+        in @python blocks. Other braces (LaTeX arguments) and the options of a
+        slide ('#{c} Title') are kept """
     ns = ns or {}
     def rep(m):
+        if m.start() == 1 and line[0] == '#':
+            return m.group(0)
         expr = m.group(1)
         name = re.match(r'[A-Za-z_]\w*', expr).group(0)
         if name in env:
@@ -74,12 +78,44 @@ def sl_block_end(lines, i, lineno):
                 return j
     raise SlError('line %d: "%s" without @end' % (lineno + i, lines[i].strip()))
 
-def sl_loop_items(names, spec, env, ns):
-    """ Values of a '@for' line: words, globs, 'a:b' tuples or a {python expression} """
-    spec = spec.strip()
+sl_re_ident = re.compile(r'^[A-Za-z_]\w*$')
+
+def sl_python_values(spec, env, ns):
+    """ Values of '@for x in <python expression>': a list, dict, range(...), zip(...),
+        a name defined with @set/@python, or the old '{expression}'.
+        None: not python (plain words, files, 'a:b' tuples) """
     if spec.startswith('{') and spec.endswith('}'):
-        values = eval(spec[1:-1], ns, dict(env))
-        values = [ v if isinstance(v, (tuple, list)) and len(names) > 1 else (v,) for v in values ]
+        try:
+            return eval(spec[1:-1], ns, dict(env))  # old form: '@for x in {xs}'
+        except SyntaxError:
+            pass  # a dict literal: '{'a': 1, 'b': 2}'
+    if sl_re_ident.match(spec):
+        if spec not in env and spec not in ns:
+            return None  # a word: '@for x in Reta'
+    elif not any(ch in spec for ch in '[({\'"'):
+        return None
+    try:
+        code = compile(spec, '@for', 'eval')
+    except SyntaxError:
+        return None  # e.g. 'a b c', 'plots/*.pdf'
+    try:
+        values = eval(code, ns, dict(env))
+    except Exception:
+        if any(ch in spec for ch in '*?[') and all(sl_glob(t) for t in spec.split()):
+            return None  # a glob that looks like python: 'sf_[0-9].pdf'
+        raise
+    if isinstance(values, (str, bytes, int, float)):
+        return None
+    return values
+
+def sl_loop_items(names, spec, env, ns):
+    """ Values of a '@for' line: python expression, words, globs or 'a:b' tuples """
+    spec = spec.strip()
+    values = sl_python_values(spec, env, ns)
+    if values is not None:
+        if isinstance(values, dict) and len(names) > 1:
+            values = values.items()  # '@for k, v in units'
+        values = [ tuple(v) if isinstance(v, (tuple, list)) and len(names) > 1 else (v,) for v in values ]
     else:
         values = []
         for tok in spec.split():
@@ -133,7 +169,7 @@ def sl_pop_mark(line):
     return line, None
 
 def sl_expand(lines, env=None, ns=None, lineno=1):
-    """ Expand @for/@python blocks. env: loop variables, ns: python namespace (shared) """
+    """ Expand @for/@python blocks and @set lines. env: loop variables, ns: python namespace (shared) """
     import io, contextlib
     env = env or {}
     ns = ns if ns is not None else {'__name__': '__sl__'}
@@ -168,6 +204,15 @@ def sl_expand(lines, env=None, ns=None, lineno=1):
             for item in items:
                 out.extend(sl_expand(body, dict(env, **item), ns, lineno + i + 1))
             i = j + 1
+
+        elif sl_re_set.match(line):
+            # '@set units = {'Reta': '-'}': a python assignment in one line
+            ns.update(env)
+            try:
+                exec(compile('\n' * (lineno + i - 1) + sl_re_set.match(line).group(1), '@set', 'exec'), ns)
+            except Exception as e:
+                raise SlError('line %d (@set): %s: %s' % (lineno + i, type(e).__name__, e))
+            i += 1
 
         elif st == '@python':
             j = sl_block_end(lines, i, lineno)

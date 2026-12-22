@@ -14,7 +14,7 @@ def sl_to_tex(text):
 
     meta = {'author': 'Francisco Alonso', 'institute': 'UNLP/IFLP', 'date': r'\today', 'logos': SL_DEFAULT_LOGOS}
     preamble = []
-    frames = []   # (kind, title, lines, source line)
+    frames = []   # (kind, title, lines, source line, centre)
 
     in_header = True
     in_code = False
@@ -28,11 +28,12 @@ def sl_to_tex(text):
         if not in_code and (line.startswith('#') or st == '@backup'):
             in_header = False
             if st == '@backup':
-                frames.append(('backup', '', [], srcline))
+                frames.append(('backup', '', [], srcline, None))
             elif line.startswith('#!'):
-                frames.append(('section', line[2:].strip(), [], srcline))
+                frames.append(('section', line[2:].strip(), [], srcline, None))
             else:
-                frames.append(('frame', line.lstrip('#').strip(), [], srcline))
+                title, centre = sl_frame_header(line, srcline)
+                frames.append(('frame', title, [], srcline, centre))
             continue
 
         if in_header:
@@ -93,7 +94,7 @@ def sl_to_tex(text):
         tex.append('')
 
     has_backup = False
-    for kind, title, lines, srcline in frames:
+    for kind, title, lines, srcline, centre in frames:
 
         if srcline is not None:
             tex.append(r'\slline{%d}' % srcline)
@@ -115,12 +116,12 @@ def sl_to_tex(text):
         while lines and not lines[-1].strip():
             lines.pop()
 
-        lines, centre = sl_frame_centre(lines)
+        sl_check_old_centre(lines, srcline)
 
         fragile = any(l.strip().startswith('```') or 'Verbatim' in l for l in lines)
         opts = '[fragile]' if fragile else ''
         tex.append(r'\begin{frame}%s{%s}' % (opts, sl_inline(title)))
-        tex.append(r'\centering' if centre == 'center' else r'\raggedright')
+        tex.append(r'\centering' if centre == 'c' else r'\raggedright')
         tex.append(r'\slbody{%d}' % (1 if title.strip() else 0))
         tex.append('')
         if centre:
@@ -141,24 +142,33 @@ def sl_to_tex(text):
 
     return '\n'.join(tex)
 
-def sl_frame_centre(lines):
-    """ '@center' (vertical and horizontal) or '@vcenter' (only vertical) on a line
-    of its own, anywhere in the frame: centre its content. Returns (lines without
-    it, 'center' / 'vcenter' / None) """
-    centre = None
-    out = []
+sl_re_frame_opts = re.compile(r'^#\{([^{}]*)\}')
+
+def sl_error(srcline, msg):
+    return SlError('line %d: %s' % (srcline, msg) if srcline is not None else msg)
+
+def sl_frame_header(line, srcline=None):
+    """ '# Title', '#{c} Title' (content centred vertically and horizontally) or
+    '#{vc} Title' (only vertically). Returns (title, 'c' / 'vc' / None) """
+    m = sl_re_frame_opts.match(line)
+    if not m:
+        return line.lstrip('#').strip(), None
+    centre = m.group(1).strip()
+    if centre not in ('c', 'vc'):
+        raise sl_error(srcline, "unknown slide option '#{%s}': use #{c} or #{vc} "
+                                "(for a title starting with '{', leave a space after the '#')" % centre)
+    return line[m.end():].strip(), centre
+
+def sl_check_old_centre(lines, srcline=None):
+    """ '@center' / '@vcenter' lines were replaced by '#{c}' / '#{vc}' """
     in_code = False
     for line in lines:
         st = line.strip()
         if st.startswith('```'):
             in_code = not in_code
-        if not in_code and st in ('@center', '@vcenter'):
-            centre = st[1:]
-            continue
-        out.append(line)
-    while out and not out[0].strip():
-        out.pop(0)
-    return out, centre
+        elif not in_code and st in ('@center', '@vcenter'):
+            raise sl_error(srcline, "%s is now an option of the slide: '#{%s} Title'"
+                                    % (st, 'c' if st == '@center' else 'vc'))
 
 def create_slides_tex(input_sl, output_tex):
     text = open(input_sl, encoding='utf-8').read()

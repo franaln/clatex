@@ -23,4 +23,4 @@ include = ["clatex*"]
 
 [tool.setuptools.package-data]
 # the mini beamer theme: clatex adds it to TEXINPUTS
-clatex = ["minitheme/*.sty", "minitheme/*.tex", "minitheme/*.pdf", "minitheme/Makefile"]
+clatex = ["minitheme/*.sty", "minitheme/*.tex", "minitheme/*.pdf"]

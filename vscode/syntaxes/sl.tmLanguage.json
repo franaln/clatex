@@ -10,6 +10,12 @@
       "include": "#python-block"
     },
     {
+      "include": "#set"
+    },
+    {
+      "include": "#for-python"
+    },
+    {
       "include": "#for"
     },
     {
@@ -87,9 +93,18 @@
       "name": "markup.heading.clatex"
     },
     "frame": {
-      "begin": "^(#)(?!!)\\s*",
+      "begin": "^(#)(?!!)(?:(\\{)(c|vc)(\\}))?\\s*",
       "beginCaptures": {
         "1": {
+          "name": "punctuation.definition.heading.clatex"
+        },
+        "2": {
+          "name": "punctuation.definition.heading.clatex"
+        },
+        "3": {
+          "name": "variable.parameter.option.clatex"
+        },
+        "4": {
           "name": "punctuation.definition.heading.clatex"
         }
       },
@@ -505,6 +520,42 @@
     "placeholder": {
       "match": "\\{[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*|\\[[^\\]{}]*\\])*\\}",
       "name": "variable.other.placeholder.clatex"
+    },
+    "set": {
+      "match": "^\\s*(@set)\\s+(.*)$",
+      "captures": {
+        "1": {
+          "name": "keyword.control.set.clatex"
+        },
+        "2": {
+          "patterns": [
+            {
+              "include": "source.python"
+            }
+          ]
+        }
+      }
+    },
+    "for-python": {
+      "match": "^\\s*(@for)\\s+(.+?)\\s+(in)\\s+((?:[\\w.]+\\s*)?[\\[\\(\\{'\"].*)$",
+      "captures": {
+        "1": {
+          "name": "keyword.control.loop.clatex"
+        },
+        "2": {
+          "name": "variable.other.loop.clatex"
+        },
+        "3": {
+          "name": "keyword.control.loop.clatex"
+        },
+        "4": {
+          "patterns": [
+            {
+              "include": "source.python"
+            }
+          ]
+        }
+      }
     }
   }
 }

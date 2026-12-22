@@ -21,53 +21,6 @@ Text after a small vertical space ('~', '~~', '~ 1cm', '~ fill')
 ! plot1.pdf plot2.pdf
 """
 
-template_python_fns = r"""
-# functions
-def bdoc():
-    print(r'\documentclass[center,9pt,cm,aspectratio=169]{beamer}')
-    print(r'\usetheme{mini}')
-    print(r'\begin{document}')
-    print(r'\centering')
-
-def edoc():
-    print(r"\end{document}")
-
-def bframe(title=''):
-    sanitized_title = title.replace('_', r'\_')
-    print()
-    print(r'\begin{frame}{%s}' % sanitized_title)
-    print()
-
-def eframe():
-    print()
-    print(r'\end{frame}')
-    print()
-
-def spc():
-    print()
-
-def vspace(arg):
-    print(r'\vspace{%s}' % arg)
-
-def text(_text):
-    print(_text)
-
-def img(width, path):
-    print(r'\includegraphics[width=%s\textwidth]{%s}' % (width, path))
-
-bf = bframe
-ef = eframe
-# ------
-"""
-
-template_python_before = r"""
-bdoc()
-"""
-
-template_python_after = r"""
-edoc()
-"""
-
 template_footer = r"""
 
 \end{document}

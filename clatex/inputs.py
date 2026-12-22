@@ -1,11 +1,10 @@
-"""Generated .tex for plain text, tikz, tables, python scripts and plot collections."""
+"""Generated .tex for plain text, tikz, tables and plot collections."""
 
 import os
 import string
-import subprocess
 
 from .output import print_err, print_good, print_warn
-from .templates import template_footer, template_plain_header, template_plots_cmp_2, template_plots_cmp_3, template_plots_cmp_4, template_plots_header, template_python_after, template_python_before, template_python_fns, template_table_header, template_tikz_header
+from .templates import template_footer, template_plain_header, template_plots_cmp_2, template_plots_cmp_3, template_plots_cmp_4, template_plots_header, template_table_header, template_tikz_header
 from .util import resize_fix_label
 
 
@@ -165,18 +164,3 @@ def create_cmp_plots_tex(inputs, output_tex):
     print_good('Created %i slides "%s" comparing plots' % (counter, output_tex))
 
     return
-
-def create_python_text(input_py, tmp_py, output_tex):
-
-    python_code = template_python_fns + \
-        template_python_before + \
-        open(input_py).read() +\
-        template_python_after
-
-    with open(tmp_py, 'w+') as f:
-        f.write(python_code)
-
-    out = subprocess.check_output(['python3', tmp_py])
-
-    with open(output_tex, 'w+') as f:
-        f.write(out.decode('utf-8'))

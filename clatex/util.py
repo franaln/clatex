@@ -67,5 +67,9 @@ def clean(fname):
 
     path = os.path.abspath(fname)
 
+    # latex runs waiting in the build dir (preload.py)
+    from .preload import stop_all
+    stop_all(path)
+
     if os.path.exists(path):
         shutil.rmtree(path)

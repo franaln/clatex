@@ -83,7 +83,8 @@ def sl_check(logfile, frames):
     """ Problems of the compiled slides, from the latex log. Returns the messages """
 
     try:
-        log = open(logfile, encoding='utf-8', errors='replace').read().split('\n')
+        with open(logfile, encoding='utf-8', errors='replace') as f:
+            log = f.read().split('\n')
     except OSError:
         return []
 

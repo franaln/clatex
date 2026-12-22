@@ -5,7 +5,7 @@ meeting: Group meeting
 %                      slate red or 0-360, + 'strong' or 'dark'. Without it: lavender band
 % Plots in figures/ (made by figures/make_plots.py): '! mass.pdf' finds figures/mass.pdf
 
-# Overview
+#{vc} Overview
 
 ::: 0.6
 - Efficiency measured with two independent methods
@@ -31,6 +31,7 @@ meeting: Group meeting
 
 ! mass.pdf
 
+
 # Efficiency vs \pt
 
 ! eff_bin1.pdf eff_bin2.pdf
@@ -40,7 +41,8 @@ meeting: Group meeting
 - Both methods agree within uncertainties above 20 GeV
 - Third $|\eta|$ bin and the scale factor map in the next slides
 
-# Efficiency in all $|\eta|$ bins
+#{vc} Efficiency in all $|\eta|$ bins
+
 ! eff_bin*.pdf
 
 # Inline markup
@@ -71,8 +73,17 @@ Inputs of the combination.
 
 stat: 2 | methods combined
 stat: 3 | $|\eta|$ bins
-stat: 10 | $\pt$ bins, 10 to 150 \gev
-stat: ==0.3%== | largest closure uncertainty | as of this update
+stat bad: 0.3% | largest closure uncertainty | as of this update
+stat good: 0.1% | smallest closure uncertainty | as of this update
+
+~
+
+```
+stat: 2 | methods combined
+stat: 3 | $|\eta|$ bins
+stat bad: 0.3% | largest closure uncertainty | as of this update
+stat good: 0.1% | smallest closure uncertainty | as of this update
+```
 
 # How the combination is done
 
@@ -82,6 +93,17 @@ step: Measure | efficiencies with both methods
 step: Systematics | per method and bin
 step accent: Combine | weighted average per bin
 step: Publish | scale factors and uncertainties
+
+~~
+
+```
+step: Measure | efficiencies with both methods
+step: Systematics | per method and bin
+step accent: Combine | weighted average per bin
+step: Publish | scale factors and uncertainties
+```
+
+~~
 
 > note: Steps are joined by arrows; `step accent:` highlights one.
 
@@ -94,7 +116,14 @@ event now: Today | This update | combination
 event next: Next year | Release | recommendations
 
 ~ fill
-- `event now:` is highlighted, `event next:` drawn hollow (planned)
+
+```
+event: Spring | First samples | both methods set up
+event: Summer | First results | method A, full range
+event: Autumn | Method B added | above 15 \gev
+event now: Today | This update | combination
+event next: Next year | Release | recommendations
+```
 
 # Tables, plot grids and spacing
 
@@ -110,23 +139,23 @@ Columns: `:-:` centred, `--:` right aligned; `|` inside `$...$` is not a column
 ~~
 Text after 0.6cm of space
 ::: 0.55
+
 ! eff_bin*.pdf cols=2
+
 :::
 
 #
 Frame without title: `#` alone
 
-% Generated slides: @python defines names, @for repeats lines for each value
-@python
-regions = {'1': 'Central', '2': 'Intermediate', '3': 'Forward'}   # @for values are strings
-@end
+% Generated slides: @for repeats the lines for each value (@set defines python names)
+@set regions = {1: 'Central', 2: 'Intermediate', 3: 'Forward'}
 
-@for i in 1 2 3
-# Efficiency. {regions[i]} region
+@for i, region in regions
+# Efficiency. {region} region
 ! eff_bin{i}.pdf map.pdf
 @end
 
 @backup
 
 # Scale factor map
-! map.pdf w=0.6
+! map.pdf
