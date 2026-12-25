@@ -1,0 +1,209 @@
+{
+  "slide": {
+    "label": "slide",
+    "detail": "# Title",
+    "body": [
+      "# ${1:Title}",
+      "",
+      "$0"
+    ]
+  },
+  "centered": {
+    "label": "centered slide",
+    "detail": "#{vc} Title",
+    "body": [
+      "#{${1|vc,c|}} ${2:Title}",
+      "",
+      "$0"
+    ]
+  },
+  "section": {
+    "label": "section slide",
+    "detail": "#! Big text",
+    "body": [
+      "#! ${1:Section}",
+      "",
+      "$0"
+    ]
+  },
+  "backup": {
+    "label": "backup slides",
+    "detail": "@backup",
+    "body": [
+      "@backup",
+      "",
+      "# ${1:Title}",
+      "",
+      "$0"
+    ]
+  },
+  "plot": {
+    "label": "plot",
+    "detail": "! plot.pdf",
+    "body": [
+      "! $0"
+    ],
+    "figures": true
+  },
+  "grid": {
+    "label": "grid of plots",
+    "detail": "! plots*.pdf cols=3",
+    "body": [
+      "! $1 cols=${2:3}$0"
+    ],
+    "figures": true
+  },
+  "columns": {
+    "label": "columns",
+    "detail": "::: 0.5 ... ::: 0.5 ... :::",
+    "body": [
+      "::: ${1:0.5}",
+      "",
+      "$2",
+      "",
+      "::: ${3:0.5}",
+      "",
+      "$4",
+      "",
+      ":::",
+      "$0"
+    ]
+  },
+  "textplot": {
+    "label": "columns: text and plot",
+    "detail": "::: 0.45 - text ::: 0.55 ! plot.pdf :::",
+    "body": [
+      "::: ${1:0.45}",
+      "",
+      "- ${2:text}",
+      "",
+      "::: ${3:0.55}",
+      "",
+      "! $4",
+      "",
+      ":::",
+      "$0"
+    ]
+  },
+  "columns3": {
+    "label": "three columns",
+    "detail": "::: 0.33 ... ::: 0.33 ... ::: 0.33 ... :::",
+    "body": [
+      "::: ${1:0.33}",
+      "",
+      "$2",
+      "",
+      "::: ${3:0.33}",
+      "",
+      "$4",
+      "",
+      "::: ${5:0.33}",
+      "",
+      "$6",
+      "",
+      ":::",
+      "$0"
+    ]
+  },
+  "table": {
+    "label": "table",
+    "detail": "| a | b | ...",
+    "body": [
+      "| ${1:Systematic} | ${2:A} | ${3:B} |",
+      "|---|:-:|:-:|",
+      "| ${4:Closure} | ${5:x} | ${6:x} |",
+      "$0"
+    ]
+  },
+  "eq": {
+    "label": "equation",
+    "detail": "$$ ... $$",
+    "body": [
+      "\\$\\$ $1 \\$\\$",
+      "$0"
+    ]
+  },
+  "math": {
+    "label": "equation",
+    "detail": "$$ ... $$",
+    "body": [
+      "\\$\\$ $1 \\$\\$",
+      "$0"
+    ]
+  },
+  "code": {
+    "label": "code block",
+    "detail": "``` ... ```",
+    "body": [
+      "```",
+      "$1",
+      "```",
+      "$0"
+    ]
+  },
+  "callout": {
+    "label": "callout",
+    "detail": "> note: text",
+    "body": [
+      "> ${1|note,good,bad|}: **${2:Note}:** ${3:text}",
+      "$0"
+    ]
+  },
+  "stat": {
+    "label": "key numbers",
+    "detail": "stat: 42 | label",
+    "body": [
+      "stat: ${1:42} | ${2:label}",
+      "stat accent: ${3:0.3%} | ${4:label} | ${5:detail}",
+      "$0"
+    ]
+  },
+  "step": {
+    "label": "steps",
+    "detail": "step: Name | text",
+    "body": [
+      "step: ${1:Measure} | ${2:text}",
+      "step: ${3:Combine} | ${4:text}",
+      "step accent: ${5:Publish} | ${6:text}",
+      "$0"
+    ]
+  },
+  "event": {
+    "label": "timeline",
+    "detail": "event: When | What | detail",
+    "body": [
+      "event: ${1:2025} | ${2:Started} | ${3:detail}",
+      "event now: ${4:Today} | ${5:This update} | ${6:detail}",
+      "event next: ${7:2027} | ${8:Next step} | ${9:detail}",
+      "$0"
+    ]
+  },
+  "fill": {
+    "label": "push to the bottom",
+    "detail": "~ fill",
+    "body": [
+      "~ fill",
+      "$0"
+    ]
+  },
+  "for": {
+    "label": "loop",
+    "detail": "@for var in a b c ... @end",
+    "body": [
+      "@for ${1:var} in ${2:a b c}",
+      "# ${3:Title} {$1}",
+      "",
+      "$0",
+      "@end"
+    ]
+  },
+  "python": {
+    "label": "python block",
+    "detail": "@python ... @end",
+    "body": [
+      "@python",
+      "$0",
+      "@end"
+    ]
+  }
+}

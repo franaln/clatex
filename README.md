@@ -241,11 +241,16 @@ The `vscode/` directory has a small extension for `.sl` files:
   `clatex.previewViewer` to `pdf.preview` to use the `vscode-pdf` extension instead (no sync);
 - figure paths in `!` and `@for ... in` lines: completions (folders, `images/`, `figures/`),
   Ctrl+click to open, hover (png/jpg previews), warnings for missing files or globs without matches;
+- templates of the syntax (plot, columns, table, callout, timeline, `@for`...): the `+` button,
+  `Ctrl+Alt+A` or "clatex: Insert template" show the list; or type the name at the start of a line
+  (`plot`, `columns`, `table`...) and accept the suggestion. Tab goes to the next field.
+  They are in `vscode/templates.json`. The extension turns on `editor.quickSuggestions` for `.sl`
+  files only (without word suggestions); change it in `"[clatex-sl]": {...}` of your settings;
 - figure paths are updated when figures or `.sl` files are renamed/moved inside VS Code
   (`clatex.updateFiguresOnFileMove`: `prompt`, `always`, `never`). Globs are not changed.
 
 For the sync clatex writes `.<name>.slmap` (pdf page → `.sl` line) next to the pdf.
-Buttons in the editor title: compile (`Ctrl+Alt+B`, forced) and preview (`Ctrl+Alt+V`).
+Buttons in the editor title: insert a template, compile (`Ctrl+Alt+B`, forced) and preview (`Ctrl+Alt+V`).
 Install or update it with (the first build downloads pdf.js into `vscode/media/pdfjs`):
 
 ```

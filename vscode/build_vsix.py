@@ -37,7 +37,8 @@ if not all(os.path.isfile(os.path.join(pdfjs_dir, f)) for f in PDFJS_FILES.value
             with open(os.path.join(pdfjs_dir, name), 'wb') as f:
                 f.write(tar.extractfile(member).read())
 
-files = ['package.json', 'extension.js', 'figures.js', 'preview.js', 'language-configuration.json',
+files = ['package.json', 'extension.js', 'figures.js', 'preview.js', 'templates.js', 'templates.json',
+         'language-configuration.json',
          'syntaxes/sl.tmLanguage.json', 'media/preview.js', 'media/preview.css', 'media/icon.svg'] + \
         ['media/pdfjs/' + f for f in PDFJS_FILES.values()]
 

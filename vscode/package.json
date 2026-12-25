@@ -2,7 +2,7 @@
   "name": "clatex-sl",
   "displayName": "clatex slides (.sl)",
   "description": "Syntax highlighting, compile on save, synchronized PDF preview and figure path completions for clatex slides (.sl)",
-  "version": "0.4.0",
+  "version": "0.5.1",
   "publisher": "falonso",
   "engines": {
     "vscode": "^1.60.0"
@@ -46,12 +46,22 @@
         "icon": "$(open-preview)"
       },
       {
+        "command": "clatex.insertTemplate",
+        "title": "clatex: Insert template",
+        "icon": "$(add)"
+      },
+      {
         "command": "clatex.showOutput",
         "title": "clatex: Show output"
       }
     ],
     "menus": {
       "editor/title": [
+        {
+          "command": "clatex.insertTemplate",
+          "when": "editorLangId == clatex-sl",
+          "group": "navigation"
+        },
         {
           "command": "clatex.preview",
           "when": "editorLangId == clatex-sl",
@@ -66,6 +76,11 @@
     },
     "keybindings": [
       {
+        "command": "clatex.insertTemplate",
+        "key": "ctrl+alt+a",
+        "when": "editorTextFocus && editorLangId == clatex-sl"
+      },
+      {
         "command": "clatex.compile",
         "key": "ctrl+alt+b",
         "when": "editorLangId == clatex-sl"
@@ -76,6 +91,16 @@
         "when": "editorLangId == clatex-sl"
       }
     ],
+    "configurationDefaults": {
+      "[clatex-sl]": {
+        "editor.quickSuggestions": {
+          "other": "on",
+          "comments": "off",
+          "strings": "off"
+        },
+        "editor.wordBasedSuggestions": "off"
+      }
+    },
     "configuration": {
       "title": "clatex",
       "properties": {

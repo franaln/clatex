@@ -1,5 +1,7 @@
+import re
 import unittest
 
+from clatex.sl.expand import SlError
 from clatex.sl.layout import sl_render_blocks, sl_render_frame_body
 
 
@@ -59,6 +61,17 @@ class Layout(unittest.TestCase):
         self.assertIn(r'\begin{minipage}[t][\slColH][b]{0.300\textwidth}', out)
         self.assertIn(r'\begin{minipage}[t][\slColH][c]{0.700\textwidth}', out)
         self.assertNotIn(r'\slsetfigh', out)
+
+    def test_plot_and_columns_without_plots(self):
+        # the columns end with '%': it must not comment out the '}' of the measure
+        for col in ('::: 0.5', ':::{vc} 0.5'):
+            out = sl_render_frame_body(['! a.pdf', col, '- a', ':::'])
+            code = '\n'.join(re.sub(r'(?<!\\)%.*', '', l) for l in out.split('\n'))
+            self.assertEqual(code.count('{'), code.count('}'))
+
+    def test_close_without_columns(self):
+        with self.assertRaisesRegex(SlError, 'none is open'):
+            sl_render_frame_body(['- a', ':::'])
 
 
 if __name__ == '__main__':

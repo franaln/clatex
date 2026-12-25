@@ -44,7 +44,8 @@ def sl_layout(items, avail):
     nrows = sum(rows(sg) for sg in flex)
     nrowgaps = sum(rows(sg) - 1 for sg in flex)
     texts = [text(sg) for sg in segs if sg[0] == 'text']
-    out = [r'\setbox\slMeas\vbox{\hsize\linewidth\raggedright' + '\n' + '\n\n'.join(texts) + r'\par}',
+    # '\par}' on its own line: the text may end with '%' (columns)
+    out = [r'\setbox\slMeas\vbox{\hsize\linewidth\raggedright' + '\n' + '\n\n'.join(texts) + '\n' + r'\par}',
            r'\slsetfigh{%s}{%d}{%d}{%d}%%' % (avail, nrows, len(segs) - 1, nrowgaps)]
     for k, sg in enumerate(segs):
         if k == 0 and sg[0] != 'text':
@@ -145,6 +146,8 @@ def sl_render_frame_body(lines):
         m = re_col.match(line)
         if m:
             arg = m.group(1).strip()
+            if cols is None and not arg:
+                raise SlError("':::' alone closes the columns, but none is open: start one with '::: 0.5'")
             if cols is None:
                 out.extend(sl_blocks(cur))
                 cur = []

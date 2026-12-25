@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const figures = require('./figures');
 const preview = require('./preview');
+const templates = require('./templates');
 
 let output;
 let status;
@@ -175,6 +176,7 @@ function activate(context) {
 
     figures.activate(context);
     preview.activate(context);
+    templates.activate(context);
 
     context.subscriptions.push(
         output,
