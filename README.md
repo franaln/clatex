@@ -271,11 +271,6 @@ Backup slide on full lavender, fixed-height title band, light table lines, dark 
 
 Fonts: Helvetica Neue (text), Fira Math (math, via `unicode-math`) and JetBrains Mono (code);
 with `font=noto` (or where Helvetica Neue is not installed) Noto Sans, Noto Sans Math and Noto Sans Mono.
-To use it also with plain `xelatex`, install a copy in `~/texmf`:
-
-```
-cd clatex/minitheme && make install
-```
 
 ## Code and tests
 

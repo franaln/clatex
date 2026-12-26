@@ -1,0 +1,7 @@
+{
+  "name": "clatex",
+  "version": "0.1.0",
+  "description": "Write slides in clatex's simplified .sl syntax and compile them to PDF",
+  "author": { "name": "Francisco Alonso" },
+  "repository": "https://github.com/franaln/clatex"
+}
